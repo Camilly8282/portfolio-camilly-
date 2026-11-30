@@ -108,18 +108,18 @@ export const experience = [
   },
 ]
 
+/**
+ * Stack: cada grupo tem um ícone (ver Icons.jsx) e uma cor de destaque.
+ * A sigla de cada tecnologia vem de TECH_ABBR (src/components/Stack.jsx).
+ */
 export const stack = [
-  { group: 'Linguagens', icon: 'code', items: ['Python', 'JavaScript', 'TypeScript', 'C#', 'Java', 'SQL', 'Kotlin', 'C'] },
-  { group: 'Front-end', icon: 'layers', items: ['React', 'Angular', 'Vite', 'HTML', 'CSS/SCSS'] },
-  { group: 'Back-end', icon: 'layers', items: ['Node.js', 'Express', 'Django', '.NET Core', 'Spring Boot', 'APIs REST'] },
-  { group: 'Banco de dados', icon: 'database', items: ['SQL Server', 'Oracle', 'PostgreSQL', 'MySQL', 'MongoDB', 'Firebase', 'Supabase', 'Prisma'] },
-  { group: 'Power Platform e dados', icon: 'chart', items: ['Power BI', 'Power Automate', 'Power Apps', 'Excel', 'ETL'] },
-  { group: 'Automação', icon: 'bolt', items: ['Python', 'BotCity (RPA)', 'Google Apps Script', 'Power Automate'] },
-  { group: 'DevOps', icon: 'code', items: ['Git', 'GitHub', 'GitLab CI/CD', 'Docker', 'Nginx', 'Linux', 'Jest'] },
-  {
-    group: 'IA e IoT',
-    icon: 'spark',
-    items: ['Machine Learning', 'TensorFlow', 'PyTorch', 'OpenCV', 'OCR', 'Visão computacional', 'ESP32'],
-  },
-  { group: 'ERP', icon: 'database', items: ['TOTVS RM', 'Protheus', 'Winthor', 'Senior'] },
+  { group: 'Linguagens', icon: 'code', color: '#4d9bff', items: ['Python', 'JavaScript', 'TypeScript', 'C#', 'Java', 'SQL', 'Kotlin', 'C'] },
+  { group: 'Front-end', icon: 'monitor', color: '#22d3ee', items: ['React', 'Angular', 'Vite', 'HTML', 'CSS/SCSS'] },
+  { group: 'Back-end', icon: 'server', color: '#2dd4bf', items: ['Node.js', 'Express', 'Django', '.NET Core', 'Spring Boot', 'APIs REST'] },
+  { group: 'Banco de dados', icon: 'database', color: '#f5b83d', items: ['SQL Server', 'Oracle', 'PostgreSQL', 'MySQL', 'MongoDB', 'Firebase', 'Supabase', 'Prisma'] },
+  { group: 'Power Platform e dados', icon: 'chart', color: '#facc15', items: ['Power BI', 'Power Automate', 'Power Apps', 'Excel', 'ETL'] },
+  { group: 'Automação', icon: 'bolt', color: '#fb923c', items: ['Python', 'BotCity (RPA)', 'Google Apps Script', 'Power Automate'] },
+  { group: 'DevOps', icon: 'branch', color: '#f87171', items: ['Git', 'GitHub', 'GitLab CI/CD', 'Docker', 'Nginx', 'Linux', 'Jest'] },
+  { group: 'IA e IoT', icon: 'cpu', color: '#38bdf8', items: ['Machine Learning', 'TensorFlow', 'PyTorch', 'OpenCV', 'OCR', 'Visão computacional', 'ESP32'] },
+  { group: 'ERP', icon: 'building', color: '#93a4c8', items: ['TOTVS RM', 'Protheus', 'Winthor', 'Senior'] },
 ]
