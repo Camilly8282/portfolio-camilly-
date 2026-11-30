@@ -28,9 +28,15 @@ export default function Navbar() {
     <header className={`nav ${scrolled ? 'nav--scrolled' : ''} ${open ? 'nav--open' : ''}`}>
       <div className="container nav__inner">
         <a href="#inicio" className="nav__brand" aria-label={`${profile.name} — início`} onClick={() => setOpen(false)}>
-          <span className="nav__logo" aria-hidden="true">
-            CA
-          </span>
+          {profile.avatar ? (
+            <span className="nav__avatar" aria-hidden="true">
+              <img src={`${import.meta.env.BASE_URL}${profile.avatar}`} alt="" width="40" height="40" />
+            </span>
+          ) : (
+            <span className="nav__logo" aria-hidden="true">
+              CA
+            </span>
+          )}
           <span className="nav__name">
             camilly<span className="accent">.dev</span>
           </span>

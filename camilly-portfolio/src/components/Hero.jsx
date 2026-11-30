@@ -6,7 +6,7 @@ import Icon from './Icons'
 const codeLines = [
   [['kw', 'const'], ['', ' '], ['var', 'developer'], ['', ' = {']],
   [['', '  '], ['key', 'name'], ['', ': '], ['str', `'${profile.name}'`], ['', ',']],
-  [['', '  '], ['key', 'role'], ['', ': '], ['str', "'Software Developer'"], ['', ',']],
+  [['', '  '], ['key', 'role'], ['', ': '], ['str', "'Agente de Transformação Digital'"], ['', ',']],
   [['', '  '], ['key', 'focus'], ['', ': ['], ['str', "'Full Stack'"], ['', ', '], ['str', "'Automation'"], ['', ', '], ['str', "'AI'"], ['', '],']],
   [['', '  '], ['key', 'experience'], ['', ': ['], ['str', "'TOTVS'"], ['', ', '], ['str', "'LG'"], ['', ', '], ['str', "'Grupo Alemã'"], ['', '],']],
   [['', '  '], ['key', 'stack'], ['', ': ['], ['str', "'Python'"], ['', ', '], ['str', "'Django'"], ['', ', '], ['str', "'React'"], ['', ', '], ['str', "'SQL'"], ['', '],']],
@@ -97,7 +97,10 @@ export default function Hero() {
 
           <p className="hero__name">
             Olá, eu sou <strong>{profile.name}</strong>
-            <span className="hero__role"> — {profile.role}</span>
+            <span className="hero__role">
+              {' — '}
+              <span className="hero__tagline">{profile.tagline || profile.role}</span>
+            </span>
           </p>
 
           <h1 className="hero__title" id="hero-title" aria-label="Transformando ideias em soluções inteligentes.">

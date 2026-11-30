@@ -10,6 +10,13 @@ export const profile = {
   name: 'Camilly Almeida',
   firstName: 'Camilly',
   role: 'Software Developer',
+  // Título de impacto exibido no topo e na faixa de destaque
+  tagline: 'Agente de Transformação Digital',
+  statement:
+    'Sou agente de transformação digital: transformo processos manuais em sistemas inteligentes — e sistemas em resultado.',
+  // Palavras da frase que ganham destaque em azul
+  statementHighlight: ['transformação', 'digital:', 'sistemas', 'inteligentes', 'resultado.'],
+  avatar: 'avatar.webp',
   // Foto da seção "Sobre mim" (arquivo em public/). Deixe '' para ocultar.
   photo: 'camilly.webp',
   location: 'Manaus · AM',
