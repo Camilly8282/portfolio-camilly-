@@ -1,13 +1,15 @@
 import { profile } from '../data/profile'
 import Reveal from './Reveal'
 import SectionHeader from './SectionHeader'
+import Portrait from './Portrait'
 
 export default function About() {
   return (
     <section className="section" id="sobre" aria-labelledby="sobre-title">
       <div className="container">
         <SectionHeader index="01" eyebrow="Sobre mim" id="sobre-title" title="Do processo ao código — e de volta ao resultado." />
-        <div className="about">
+        <div className={`about ${profile.photo ? 'about--photo' : ''}`}>
+          {profile.photo && <Portrait />}
           <div className="about__text">
             {profile.about.map((p, i) => (
               <Reveal as="p" key={i} delay={i * 80}>

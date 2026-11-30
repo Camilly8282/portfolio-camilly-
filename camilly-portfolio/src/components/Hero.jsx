@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { profile } from '../data/profile'
 import Icon from './Icons'
 
@@ -18,16 +18,34 @@ const codeLines = [
   [['', '  .'], ['fn', 'then'], ['', '('], ['var', 'gerarResultado'], ['', ')']],
 ]
 
+const TITLE = [
+  { t: 'Transformando' },
+  { t: 'ideias' },
+  { t: 'em' },
+  { t: 'soluções', hl: true },
+  { t: 'inteligentes.', hl: true },
+]
+
 function CodeWindow() {
   const reduce =
     typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const [shown, setShown] = useState(reduce ? codeLines.length : 0)
+  const [started, setStarted] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.classList.contains('is-ready'),
+  )
 
   useEffect(() => {
-    if (shown >= codeLines.length) return
+    if (started) return
+    const go = () => setStarted(true)
+    window.addEventListener('intro:done', go)
+    return () => window.removeEventListener('intro:done', go)
+  }, [started])
+
+  useEffect(() => {
+    if (!started || shown >= codeLines.length) return
     const t = setTimeout(() => setShown((s) => s + 1), shown === 0 ? 600 : 140)
     return () => clearTimeout(t)
-  }, [shown])
+  }, [shown, started])
 
   return (
     <div className="code-window" aria-hidden="true">
@@ -65,7 +83,6 @@ export default function Hero() {
   return (
     <section className="hero" id="inicio" aria-labelledby="hero-title">
       <div className="hero__bg" aria-hidden="true">
-        <div className="hero__grid" />
         <div className="glow glow--violet" />
         <div className="glow glow--blue" />
         <div className="glow glow--magenta" />
@@ -83,17 +100,26 @@ export default function Hero() {
             <span className="hero__role"> — {profile.role}</span>
           </p>
 
-          <h1 className="hero__title" id="hero-title">
-            Transformando ideias em <span className="gradient-text">soluções inteligentes.</span>
+          <h1 className="hero__title" id="hero-title" aria-label="Transformando ideias em soluções inteligentes.">
+            {TITLE.map((w, i) => (
+              <Fragment key={i}>
+                <span className="word" aria-hidden="true">
+                  <span className={`word__in ${w.hl ? 'gradient-text' : ''}`} style={{ '--w': i }}>
+                    {w.t}
+                  </span>
+                </span>
+                {i < TITLE.length - 1 && ' '}
+              </Fragment>
+            ))}
           </h1>
 
           <p className="hero__subtitle">{profile.heroSubtitle}</p>
 
           <div className="hero__ctas">
-            <a href="#projetos" className="btn btn--primary">
+            <a href="#projetos" className="btn btn--primary" data-magnetic="0.35">
               Conheça meus projetos <Icon name="arrowRight" size={18} />
             </a>
-            <a href="#contato" className="btn btn--ghost">
+            <a href="#contato" className="btn btn--ghost" data-magnetic="0.25">
               Entre em contato
             </a>
           </div>

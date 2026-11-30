@@ -10,6 +10,10 @@ export const profile = {
   name: 'Camilly Almeida',
   firstName: 'Camilly',
   role: 'Software Developer',
+  // Foto da seção "Sobre mim" (arquivo em public/). Deixe '' para ocultar.
+  photo: 'camilly.webp',
+  location: 'Manaus · AM',
+  education: 'Engenharia da Computação',
   headline: 'Software Developer | Full Stack | Automation & AI',
 
   heroTitle: 'Transformando ideias em soluções inteligentes.',

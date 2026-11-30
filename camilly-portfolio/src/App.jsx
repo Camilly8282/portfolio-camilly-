@@ -6,10 +6,16 @@ import Projects from './components/Projects'
 import Stack from './components/Stack'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
+import Intro from './components/Intro'
+import InteractiveBackground from './components/InteractiveBackground'
+import { useMagnetic } from './hooks/useMagnetic'
 
 export default function App() {
+  useMagnetic()
   return (
     <>
+      <Intro />
+      <InteractiveBackground />
       <a href="#conteudo" className="skip-link">
         Pular para o conteúdo
       </a>
