@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { profile } from '../data/profile'
 import Icon from './Icons'
+import { introWillShow } from './Intro'
 
 /* Linhas do "editor" exibido ao lado do título. Cada linha é uma lista de tokens [classe, texto]. */
 const codeLines = [
@@ -37,6 +38,11 @@ function CodeWindow() {
   useEffect(() => {
     if (started) return
     const go = () => setStarted(true)
+    // A intro pode já ter terminado (ou nem ter aparecido) antes deste efeito rodar
+    if (document.documentElement.classList.contains('is-ready') || !introWillShow) {
+      go()
+      return
+    }
     window.addEventListener('intro:done', go)
     return () => window.removeEventListener('intro:done', go)
   }, [started])
