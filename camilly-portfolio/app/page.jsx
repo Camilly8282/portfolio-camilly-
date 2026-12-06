@@ -9,6 +9,7 @@ import Experience from '@/components/Experience'
 import Traits from '@/components/Traits'
 import Stack from '@/components/Stack'
 import Contact from '@/components/Contact'
+import SceneFX from '@/components/SceneFX'
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
       <Loader />
       <SmoothScroll />
       <Nav />
+      <SceneFX />
       <main>
         <Hero />
         <Story />

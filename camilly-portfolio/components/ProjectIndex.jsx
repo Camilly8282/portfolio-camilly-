@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { projects, CATEGORIES } from '@/data/projects'
 import { asset } from '@/lib/asset'
+import SplitText from './SplitText'
 
 /* ritmo da grade: [colunas de 12, proporção da imagem] */
 const RHYTHM = [
@@ -90,11 +91,11 @@ export default function ProjectIndex() {
   }, [cat])
 
   return (
-    <section id="todos" aria-labelledby="index-title" className="section bg-areia">
+    <section id="todos" data-wipe aria-labelledby="index-title" className="section bg-areia">
       <div className="wrap">
         <div className="grid gap-6 md:grid-cols-12">
-          <h2 id="index-title" className="display text-[clamp(3rem,10vw,11rem)] md:col-span-8">
-            Todos os {projects.length}
+          <h2 id="index-title" data-split-reveal className="display text-[clamp(3rem,10vw,11rem)] md:col-span-8">
+            <SplitText text={`Todos os ${projects.length}`} />
           </h2>
           <p className="max-w-[40ch] self-end text-lg leading-relaxed text-negro/75 md:col-span-4">
             Sistemas web, automações, dados, IA e IoT. Filtre por área e abra um projeto para ver o resumo.
@@ -125,13 +126,15 @@ export default function ProjectIndex() {
               <li key={p.id} className={SPAN[span]}>
                 <button type="button" onClick={() => setOpen(p)} className="group block w-full text-left" aria-haspopup="dialog">
                   <span className={`relative block overflow-hidden bg-margem ${aspect}`}>
-                    <img
-                      src={asset(p.images[0].src)}
-                      alt=""
-                      loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
-                      style={{ objectPosition: p.images[0].cover || 'center' }}
-                    />
+                    <span data-par className="absolute inset-x-0 -top-[8%] block h-[116%]">
+                      <img
+                        src={asset(p.images[0].src)}
+                        alt=""
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
+                        style={{ objectPosition: p.images[0].cover || 'center' }}
+                      />
+                    </span>
                     {p.award && (
                       <span className="absolute left-3 top-3 rounded-full bg-negro px-3 py-1 text-xs text-espuma">{p.award.split(' — ')[0]}</span>
                     )}

@@ -42,6 +42,7 @@ export default function Story() {
     <section
       ref={root}
       aria-labelledby="story-title"
+      data-wipe
       className={`relative bg-negro text-espuma ${reduced ? '' : 'h-[300vh]'}`}
     >
       <div className={`${reduced ? 'relative py-[var(--section)]' : 'sticky top-0 h-svh'} overflow-hidden`}>

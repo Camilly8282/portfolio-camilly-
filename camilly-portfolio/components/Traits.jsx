@@ -9,6 +9,7 @@ import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { traits } from '@/data/profile'
+import SplitText from './SplitText'
 
 export default function Traits() {
   const root = useRef(null)
@@ -37,9 +38,9 @@ export default function Traits() {
   }, [])
 
   return (
-    <section ref={root} aria-labelledby="traits-title" className="relative bg-barrento text-negro md:h-[380vh]">
+    <section ref={root} data-wipe aria-labelledby="traits-title" className="relative bg-barrento text-negro md:h-[380vh]">
       <div className="flex flex-col overflow-hidden py-[var(--section)] md:sticky md:top-0 md:h-svh md:justify-center md:py-0">
-        <h2 id="traits-title" className="wrap display text-[clamp(3rem,9vw,9.5rem)]">O que vem junto</h2>
+        <h2 id="traits-title" data-split-reveal className="wrap display text-[clamp(3rem,9vw,9.5rem)]"><SplitText text="O que vem junto" /></h2>
         <ul ref={track} className="mt-12 flex flex-col gap-12 px-[var(--gutter)] md:mt-16 md:w-max md:flex-row md:gap-0">
           {traits.map((t) => (
             <li key={t.title} className="md:w-[70vw] md:shrink-0 md:pr-[10vw]">

@@ -4,7 +4,7 @@ export default function Contact() {
   const { email, github, githubLabel, linkedin, whatsapp, whatsappMessage } = profile.links
   const wa = whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(whatsappMessage)}` : ''
   return (
-    <section id="contato" aria-labelledby="contact-title" className="section bg-negro text-espuma">
+    <section id="contato" data-wipe aria-labelledby="contact-title" className="section bg-negro text-espuma">
       <div className="wrap">
         <h2 id="contact-title" className="max-w-[24ch] text-xl text-espuma/75 md:text-2xl">
           Tem um processo que ainda depende de alguém copiando dados? Vamos conversar.

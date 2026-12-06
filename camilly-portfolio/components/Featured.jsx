@@ -31,7 +31,7 @@ function Scene({ p, index }) {
                 src={asset(img.src)}
                 alt={img.alt}
                 loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover"
+                className="absolute inset-x-0 -top-[5%] h-[110%] w-full object-cover"
                 style={{ objectPosition: img.cover || 'center' }}
               />
             </div>
@@ -97,6 +97,12 @@ export default function Featured() {
           .fromTo(scene.querySelector('[data-img]'), { scale: 1.35 }, { scale: 1, ease: 'power2.out', duration: 1 }, 0)
           .fromTo(scene.querySelectorAll('.split-char'), { yPercent: 110 }, { yPercent: 0, stagger: 0.012, ease: 'power3.out', duration: 0.5 }, 0.25)
           .fromTo(scene.querySelectorAll('[data-reveal]'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, stagger: 0.08, ease: 'power3.out', duration: 0.4 }, 0.5)
+        // parallax sutil: a imagem continua deslizando dentro do quadro durante a cena
+        gsap.fromTo(scene.querySelector('[data-img]'), { yPercent: -4 }, {
+          yPercent: 4,
+          ease: 'none',
+          scrollTrigger: { trigger: scene, start: 'top top', end: 'bottom top', scrub: true },
+        })
         // a cena anterior escurece quando a próxima chega
         gsap.to(scene.querySelector('[data-stage]'), {
           opacity: 0.25,
@@ -118,10 +124,10 @@ export default function Featured() {
   }, [])
 
   return (
-    <section id="projetos" ref={root} aria-labelledby="featured-title" className="relative bg-negro text-espuma">
+    <section id="projetos" data-wipe ref={root} aria-labelledby="featured-title" className="relative bg-negro text-espuma">
       <div className="wrap section grid gap-6 md:grid-cols-12">
-        <h2 id="featured-title" className="display text-[clamp(3rem,10vw,11rem)] md:col-span-9">
-          Projetos em destaque
+        <h2 id="featured-title" data-split-reveal className="display text-[clamp(3rem,10vw,11rem)] md:col-span-9">
+          <SplitText text="Projetos em destaque" />
         </h2>
         <p className="max-w-[40ch] self-end text-lg leading-relaxed text-espuma/75 md:col-span-3">
           Cinco projetos, do chão de fábrica ao celular. Para cada um: o problema real, o que eu construí e o que mudou.

@@ -85,4 +85,12 @@ No celular, as cenas presas viram blocos empilhados (sem prender a tela), manten
 | O que vem junto | scroll (presa) | trilho horizontal + barra de progresso | scrub 0,6 |
 | E-mail do contato | hover | sublinhado Barrento cresce da esquerda | 0,4 s |
 
+## Transições de cena e acabamento (refinamento "30% mais cinematográfico")
+
+- **Corte de cena entre seções:** cada seção principal entra como um novo plano. O quadro abre de um recorte arredondado (`inset(9% 5% 0 5% round 32px)`) até a tela inteira, e o conteúdo cresce de 0,94 para 1. O fundo do "projetor" é Negro, por isso as bordas escuras aparecem durante o corte.
+- **Hero:** o nome é medido e ajustado para ocupar a largura inteira da tela, limitado pela altura. As letras entram com subida e leve rotação (stagger 0,045 s). No scroll, o fundo 3D desce mais devagar e o bloco de texto sobe mais rápido (parallax em três camadas).
+- **Títulos de seção:** entram letra por letra quando aparecem (subida + rotação de 6°, stagger 0,025 s, 0,8 s).
+- **Parallax sutil:** imagens da grade (±6%), imagens das cenas de projeto (±4% dentro do quadro) e linhas da experiência em ritmos diferentes.
+- **Granulação de filme:** textura de ruído bem leve (7%) por cima de tudo, parada com movimento reduzido.
+
 `prefers-reduced-motion`: sem loader, sem parallax, sem pin; partículas paradas; tudo visível.
