@@ -59,7 +59,7 @@ O site é montado como uma sequência de cenas. Cada cena tem uma entrada, um mo
 | # | Cena | Fundo | O que acontece |
 |---|---|---|---|
 | 0 | **Loader** | Negro | `camilly.dev` + contador 0→100; a cortina sobe. |
-| 1 | **Hero: CAMILLY / ALMEIDA** | Areia + 3D em tela cheia | Nome gigante (a 2ª linha alinhada à direita) sobre as duas águas. Ao rolar, as linhas se afastam para os lados e as águas se encontram. Abaixo: "Eu entendo o processo antes do código." e os destaques reais. |
+| 1 | **Hero: CAMILLY / ALMEIDA** (agora parte da abertura em filme) | Areia + 3D em tela cheia | Nome gigante (a 2ª linha alinhada à direita) sobre as duas águas. Ao rolar, as linhas se afastam para os lados e as águas se encontram. Abaixo: "Eu entendo o processo antes do código." e os destaques reais. |
 | 2 | **Processo → Código → Resultado** | Negro + 3D | Cena presa por 300vh. Partículas: caos → grade → um só rio. O texto troca a cada etapa. |
 | 3 | **Projetos em destaque** | Negro | 5 cenas presas (240vh cada). A imagem conceitual abre de um recorte pequeno até o quadro inteiro, o título sobe letra por letra, Problema / Solução / Resultado entram em sequência. A cena escurece quando a próxima chega. |
 | 4 | **Todos os 15** | Areia | Grade filtrável com ritmo editorial (7+5, 4+4+4, 5+7, 6+6 colunas e proporções diferentes). Clique abre o resumo num painel. |
@@ -84,6 +84,19 @@ No celular, as cenas presas viram blocos empilhados (sem prender a tela), manten
 | Painel do projeto | clique | sobe com fade; Esc ou clique fora fecha | 0,45 s |
 | O que vem junto | scroll (presa) | trilho horizontal + barra de progresso | scrub 0,6 |
 | E-mail do contato | hover | sublinhado Barrento cresce da esquerda | 0,4 s |
+
+## Abertura em filme: a placa ESP32 (substitui o hero e a história separados)
+
+Inspirada nos sites "scroll que roda como vídeo" (referência: reel do polanaeem.tech, em que um croissant gira, explode em migalhas e ganha etiquetas). Aqui o objeto é uma **placa ESP32 em 3D**, ligada ao trabalho dela com IoT (WAVE, Rio Seguro). Ela é modelada só com geometria em Three.js, com reflexos de estúdio (RoomEnvironment) e brilho (bloom).
+
+- A seção tem 720vh e a tela fica presa: o scroll é a linha do tempo do vídeo, com uma barra de progresso no rodapé.
+- **Hero (0–13%):** CAMILLY em cima, ALMEIDA embaixo, a placa flutuando entre os dois.
+- **Processo (17–31%):** a placa desmonta em camadas (módulo, USB, botões e componentes sobem; pinos descem) e faíscas douradas se espalham. Etiquetas com linha fina apontam para o ESP32 e para os pinos.
+- **Código (39–53%):** a placa remonta, a câmera aproxima e as trilhas douradas acendem em sequência. Etiqueta no USB.
+- **Resultado (60–73%):** vista de cima, pulso de luz e LED aceso. Etiqueta na antena.
+- **Destaques (80–100%):** Medalha Diamante, 2º lugar 2025, 2º lugar 2024 e 15 projetos entram um a um sobre a placa.
+- Os textos entram e saem com subida, fade e desfoque (0,04 da linha do tempo). Um degradê escuro embaixo e uma sombra suave garantem a leitura.
+- No celular, a câmera fica mais longe e só aparecem as etiquetas que não cobrem o texto.
 
 ## Transições de cena e acabamento (refinamento "30% mais cinematográfico")
 

@@ -1,8 +1,7 @@
 import Loader from '@/components/Loader'
 import SmoothScroll from '@/components/SmoothScroll'
 import Nav from '@/components/Nav'
-import Hero from '@/components/Hero'
-import Story from '@/components/Story'
+import Film from '@/components/Film'
 import Featured from '@/components/Featured'
 import ProjectIndex from '@/components/ProjectIndex'
 import Experience from '@/components/Experience'
@@ -19,8 +18,7 @@ export default function Home() {
       <Nav />
       <SceneFX />
       <main>
-        <Hero />
-        <Story />
+        <Film />
         <Featured />
         <ProjectIndex />
         <Experience />
