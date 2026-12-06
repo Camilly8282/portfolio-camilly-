@@ -1,0 +1,29 @@
+import Loader from '@/components/Loader'
+import SmoothScroll from '@/components/SmoothScroll'
+import Nav from '@/components/Nav'
+import Hero from '@/components/Hero'
+import Story from '@/components/Story'
+import Featured from '@/components/Featured'
+import ProjectIndex from '@/components/ProjectIndex'
+import Experience from '@/components/Experience'
+import Stack from '@/components/Stack'
+import Contact from '@/components/Contact'
+
+export default function Home() {
+  return (
+    <>
+      <Loader />
+      <SmoothScroll />
+      <Nav />
+      <main>
+        <Hero />
+        <Story />
+        <Featured />
+        <ProjectIndex />
+        <Experience />
+        <Stack />
+        <Contact />
+      </main>
+    </>
+  )
+}

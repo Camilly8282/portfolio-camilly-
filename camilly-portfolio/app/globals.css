@@ -1,0 +1,83 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/instrument-sans';
+
+/* ---------- Tokens (ver DESIGN.md) ---------- */
+@theme {
+  --color-negro: #1c1612;
+  --color-barrento: #b4865a;
+  --color-barrento-claro: #d9b48c;
+  --color-areia: #e6e1d8;
+  --color-margem: #cfc7ba;
+  --color-espuma: #f4f1ec;
+
+  --font-display: 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  --gutter: clamp(20px, 4vw, 64px);
+  --section: clamp(96px, 16vh, 200px);
+}
+
+html {
+  background: var(--color-areia);
+  color: var(--color-negro);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html.lenis,
+html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+html.is-loading { overflow: hidden; }
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+::selection { background: var(--color-barrento); color: var(--color-espuma); }
+
+:focus-visible {
+  outline: 2px solid var(--color-barrento);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.wrap { padding-inline: var(--gutter); }
+.section { padding-block: var(--section); }
+
+/* Display: o elemento memorável do site */
+.display {
+  font-family: var(--font-display);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  line-height: 0.88;
+  font-variation-settings: 'wdth' 100;
+}
+
+/* Título dividido em letras (SplitText) */
+.split-word { display: inline-block; white-space: nowrap; }
+.split-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.split-char { display: inline-block; will-change: transform; }
+
+/* Sublinhado que cresce (links) */
+.ulink {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.4s var(--ease-out-expo);
+}
+.ulink:hover, .ulink:focus-visible { background-size: 100% 1px; }
+
+/* Loader: escondido de imediato quando já foi visto nesta sessão */
+html.skip-loader #loader { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

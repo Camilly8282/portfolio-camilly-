@@ -529,4 +529,9 @@ export const projects = [
     repo: '',
     demo: '',
   },
-].map((p, i) => ({ ...p, number: String(i + 1).padStart(2, '0') }))
+].map((p, i) => ({
+  ...p,
+  number: String(i + 1).padStart(2, '0'),
+  // rótulo de origem: empresa, ou o tipo do projeto quando não há empresa
+  origin: p.org || (p.id === 'petzin' ? 'Projeto pessoal' : 'Projeto acadêmico'),
+}))
