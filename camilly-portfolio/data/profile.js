@@ -4,6 +4,8 @@
  */
 export const profile = {
   name: 'Camilly Almeida',
+  firstName: 'Camilly',
+  lastName: 'Almeida',
   brand: 'camilly.dev',
   role: 'Software Developer',
   headline: 'Software Developer | Full Stack | Automation & AI',
@@ -77,6 +79,14 @@ export const experience = [
       'Relatórios e indicadores em TOTVS RM, Protheus e Winthor, com rotinas de ETL.',
     ],
   },
+]
+
+/** "O que vem junto": o que eu trago além do código. Cada item é uma cena do scroll horizontal. */
+export const traits = [
+  { title: 'Diagnóstico antes da solução', text: 'Mapeio o processo e o problema real antes de escolher a tecnologia.' },
+  { title: 'Visão de ponta a ponta', text: 'Banco de dados, back-end, front-end e integração entre sistemas.' },
+  { title: 'Indústria e dados', text: 'Experiência em ambiente fabril, Qualidade e NPI, com dados e automação.' },
+  { title: 'Inglês', text: 'Inglês em formação na Wizard by Pearson, usado em apresentações de projetos na LG.' },
 ]
 
 /** Stack enxuta: só o que uso de verdade no dia a dia. */

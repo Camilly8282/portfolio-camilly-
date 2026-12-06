@@ -81,3 +81,6 @@ html.skip-loader #loader { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+.group:hover .ulink,
+.group:focus-visible .ulink { background-size: 100% 1px; }

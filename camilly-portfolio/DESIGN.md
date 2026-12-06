@@ -1,6 +1,6 @@
 # DESIGN.md — camilly.dev
 
-Redesign do portfólio de Camilly Almeida. Referências de **padrão** (não de layout): trionn.com, pasqua.it, palmo.co.in.
+Redesign do portfólio de Camilly Almeida, versão cinematográfica: o site deve parecer um vídeo. Referências de **padrão** (não de layout): trionn.com, pasqua.it, palmo.co.in.
 
 ## O que as referências têm em comum (e o que pegamos)
 
@@ -52,29 +52,37 @@ Escala (clamp, fluida): 13 · 16 · 18 · 24 · 36 · 56 · 96 · até 15vw no h
 
 Primeira pessoa, direto, concreto. Frases curtas. Nada de "apaixonada por tecnologia". O texto diz o que o sistema fazia, para quem, e o que mudou — com os fatos reais (prêmios, stack, escopo). Nenhum número inventado.
 
-## Estrutura das seções
+## Estrutura: o site como um vídeo (cada scroll é uma cena)
 
-1. **Loader** — fundo Negro, `camilly.dev` + contador 0→100 grande. Sai com uma cortina subindo.
-2. **Hero** — "Eu entendo o processo antes do código." em tipografia gigante; partículas 3D à direita (duas águas); linha de fatos: 2+ anos · 15 projetos · Medalha Diamante · 2× 2º lugar; foto pequena com nome e cargo.
-3. **História (pinada)** — 3 etapas reais de sequência: Processo → Código → Resultado. As partículas vão de caos (processo) a grade (código) a um único fluxo (resultado).
-4. **Destaques** — Parts Collection System, Automação de Notas Fiscais, WAVE, CAIÇA, PetzIn. Imagem grande + Problema / Solução / Resultado. Selo "Visual conceitual" nos projetos sem tela pública.
-5. **Índice de projetos** — os 15, em lista com filtro por categoria. Clique expande a linha com resumo, stack e links.
-6. **Experiência** — Grupo Alemã, LG, TOTVS em linha do tempo com datas.
-7. **Stack** — enxuta: 4 grupos, só o principal.
-8. **Contato** — e-mail gigante clicável, GitHub, LinkedIn, botão de WhatsApp.
+O site é montado como uma sequência de cenas. Cada cena tem uma entrada, um momento parado e uma saída, sempre controlados pelo scroll (scrub), como se a pessoa estivesse avançando um vídeo.
 
-## Animações (todas entre 0,3 s e 0,8 s, `power3.out` / `expo.out`)
+| # | Cena | Fundo | O que acontece |
+|---|---|---|---|
+| 0 | **Loader** | Negro | `camilly.dev` + contador 0→100; a cortina sobe. |
+| 1 | **Hero: CAMILLY / ALMEIDA** | Areia + 3D em tela cheia | Nome gigante (a 2ª linha alinhada à direita) sobre as duas águas. Ao rolar, as linhas se afastam para os lados e as águas se encontram. Abaixo: "Eu entendo o processo antes do código." e os destaques reais. |
+| 2 | **Processo → Código → Resultado** | Negro + 3D | Cena presa por 300vh. Partículas: caos → grade → um só rio. O texto troca a cada etapa. |
+| 3 | **Projetos em destaque** | Negro | 5 cenas presas (240vh cada). A imagem conceitual abre de um recorte pequeno até o quadro inteiro, o título sobe letra por letra, Problema / Solução / Resultado entram em sequência. A cena escurece quando a próxima chega. |
+| 4 | **Todos os 15** | Areia | Grade filtrável com ritmo editorial (7+5, 4+4+4, 5+7, 6+6 colunas e proporções diferentes). Clique abre o resumo num painel. |
+| 5 | **Experiência** | Areia | Grupo Alemã, LG e TOTVS com datas. |
+| 6 | **O que vem junto** | Barrento | Cena presa com 4 painéis em scroll horizontal: diagnóstico, ponta a ponta, indústria e dados, inglês. |
+| 7 | **Stack** | Areia | 4 grupos, só o principal. |
+| 8 | **Contato** | Negro | E-mail gigante, GitHub, LinkedIn e botão de WhatsApp. |
+
+No celular, as cenas presas viram blocos empilhados (sem prender a tela), mantendo as entradas de texto.
+
+## Animações (todas entre 0,3 s e 0,8 s, `power3.out` / `expo.out`; as de scroll usam scrub)
 
 | Elemento | Gatilho | Comportamento | Duração |
 |---|---|---|---|
-| Loader | carregamento | contador 0→100; cortina sobe | 1,8 s total, saída 0,8 s |
-| Título do hero | fim do loader | letras sobem de dentro de uma máscara, em cascata (stagger 0,02 s) | 0,8 s |
-| Partículas do hero | mouse / tempo | rotação lenta; parallax leve com o mouse; as duas cores se aproximam com o scroll | contínuo |
-| História | scroll (pinado) | partículas fazem morph caos → grade → fluxo; texto troca por etapa | scrub |
-| Imagens dos destaques | scroll | parallax sutil (±8%) dentro da máscara | scrub |
-| Partículas dos destaques | projeto ativo | morph para a forma do projeto | 0,8 s |
-| Linha do índice | hover / clique | sublinhado cresce; ao clicar, abre com altura animada | 0,4 s |
-| Filtro | clique | linhas saem/entram com fade | 0,3 s |
+| Loader | carregamento | contador 0→100; cortina sobe | 1,5 s + saída 0,8 s |
+| CAMILLY / ALMEIDA | fim do loader | letras sobem de dentro de uma máscara (stagger 0,035 s) | 0,8 s |
+| CAMILLY / ALMEIDA | scroll | linhas se afastam ±18% para os lados; a cena esmaece | scrub 0,6 |
+| Partículas | scroll / mouse | morph entre formas; rotação com o mouse | amortecido |
+| Cena de projeto | scroll (presa) | clip-path `inset(26% 32%)` → `inset(0)`; imagem 1,35 → 1; letras do título; blocos de texto em sequência | scrub 0,7 |
+| Grade dos 15 | filtro | blocos entram com fade + subida (stagger 0,04 s) | 0,5 s |
+| Bloco da grade | hover | imagem 1 → 1,04; sublinhado cresce; + gira | 0,7 s / 0,3 s |
+| Painel do projeto | clique | sobe com fade; Esc ou clique fora fecha | 0,45 s |
+| O que vem junto | scroll (presa) | trilho horizontal + barra de progresso | scrub 0,6 |
 | E-mail do contato | hover | sublinhado Barrento cresce da esquerda | 0,4 s |
 
 `prefers-reduced-motion`: sem loader, sem parallax, sem pin; partículas paradas; tudo visível.

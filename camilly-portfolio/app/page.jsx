@@ -6,6 +6,7 @@ import Story from '@/components/Story'
 import Featured from '@/components/Featured'
 import ProjectIndex from '@/components/ProjectIndex'
 import Experience from '@/components/Experience'
+import Traits from '@/components/Traits'
 import Stack from '@/components/Stack'
 import Contact from '@/components/Contact'
 
@@ -21,6 +22,7 @@ export default function Home() {
         <Featured />
         <ProjectIndex />
         <Experience />
+        <Traits />
         <Stack />
         <Contact />
       </main>

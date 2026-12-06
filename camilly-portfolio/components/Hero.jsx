@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Cena 1 — Hero em tela cheia.
+ * CAMILLY / ALMEIDA em tipografia gigante sobre o campo 3D das duas águas.
+ * Ao rolar, as duas linhas se afastam (uma para cada lado) e as águas se encontram.
+ */
 import { useEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { gsap } from 'gsap'
@@ -12,7 +17,6 @@ const Particles = dynamic(() => import('./Particles'), { ssr: false })
 
 export default function Hero() {
   const root = useRef(null)
-  // as duas águas correm separadas e se encontram conforme o scroll
   const field = useRef({ a: 'waters', b: 'flow', t: 0 })
 
   useEffect(() => {
@@ -25,55 +29,61 @@ export default function Hero() {
       gsap.set(chars, { yPercent: 110 })
       gsap.set(rest, { opacity: 0, y: 16 })
       const play = () => {
-        gsap.to(chars, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.02 })
-        gsap.to(rest, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08, delay: 0.45 })
+        gsap.to(chars, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.035 })
+        gsap.to(rest, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08, delay: 0.5 })
       }
       if (window.__loaderDone) play()
       else window.addEventListener('loader:done', play, { once: true })
 
-      ScrollTrigger.create({
-        trigger: root.current,
-        start: 'top top',
-        end: 'bottom top',
-        onUpdate: (s) => { field.current.t = s.progress },
+      // saída da cena: as linhas se separam como as duas margens do rio
+      const out = gsap.timeline({
+        scrollTrigger: {
+          trigger: root.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.6,
+          onUpdate: (s) => { field.current.t = s.progress },
+        },
       })
+      out.to('[data-line="1"]', { xPercent: -18, ease: 'none' }, 0)
+        .to('[data-line="2"]', { xPercent: 18, ease: 'none' }, 0)
+        .to('[data-hero-scene]', { opacity: 0.15, ease: 'none' }, 0)
     }, root)
     return () => ctx.revert()
   }, [])
 
   return (
-    <section id="topo" ref={root} className="relative flex min-h-svh flex-col justify-end overflow-hidden pb-10 pt-28 md:pb-14">
-      <Particles
-        state={field}
-        className="absolute inset-x-0 top-[6%] h-[52%] opacity-90 md:inset-y-0 md:left-[38%] md:right-0 md:top-0 md:h-full"
-        size={0.04}
-      />
+    <section id="topo" ref={root} className="relative h-svh min-h-[620px] overflow-hidden">
+      <Particles state={field} className="absolute inset-0" size={0.045} camZ={5.2} />
 
-      <div className="wrap relative">
-        <h1 className="display max-w-[14ch] text-[clamp(3rem,11.6vw,14rem)]">
-          <SplitText text={profile.heroTitle} />
+      <div data-hero-scene className="wrap relative flex h-full flex-col justify-end pb-8 pt-24 md:pb-12">
+        <h1 aria-label={profile.name} className="display uppercase leading-[0.8] tracking-[-0.055em]">
+          <span data-line="1" className="block text-[clamp(4.2rem,20.5vw,24rem)]">
+            <SplitText text={profile.firstName.toUpperCase()} />
+          </span>
+          <span data-line="2" className="block text-right text-[clamp(4.2rem,20.5vw,24rem)]">
+            <SplitText text={profile.lastName.toUpperCase()} />
+          </span>
         </h1>
 
-        <div className="mt-10 grid gap-8 border-t border-negro/20 pt-6 md:mt-14 md:grid-cols-12 md:gap-6">
-          <div data-hero-fade className="flex items-center gap-4 md:col-span-4">
+        <div className="mt-8 grid gap-6 border-t border-negro/20 pt-5 md:mt-10 md:grid-cols-12">
+          <p data-hero-fade className="font-display text-[clamp(1.5rem,2.6vw,2.6rem)] font-semibold leading-[1.05] tracking-tight md:col-span-5">
+            {profile.heroTitle}
+          </p>
+          <div data-hero-fade className="flex items-start gap-4 md:col-span-6 md:col-start-7">
             <img
               src={asset(profile.photo)}
               alt="Foto de Camilly Almeida"
-              width={64}
-              height={64}
-              className="h-16 w-16 rounded-full object-cover grayscale-[35%]"
+              width={56}
+              height={56}
+              className="hidden h-14 w-14 shrink-0 rounded-full object-cover grayscale-[35%] sm:block"
             />
-            <p className="leading-snug">
-              <strong className="font-semibold">{profile.name}</strong>
-              <br />
-              <span className="text-negro/70">{profile.currentRole}, {profile.location}</span>
+            <p className="max-w-[58ch] leading-relaxed text-negro/85">
+              {profile.headline.replaceAll(' | ', ', ')}. {profile.currentRole}, {profile.location}. Mais de 2 anos entre TOTVS, LG e
+              Grupo Alemã, 15 projetos entregues, <strong className="font-semibold text-negro">Medalha Diamante no Festival Reinvent LG</strong> e{' '}
+              <strong className="font-semibold text-negro">2º lugar na Semana de Engenharia</strong> em 2025 e 2024.
             </p>
           </div>
-          <p data-hero-fade className="max-w-[62ch] text-lg leading-relaxed md:col-span-7 md:col-start-6">
-            Mais de 2 anos entre TOTVS, LG e Grupo Alemã, com 15 projetos entregues. O Parts Collection System levou a{' '}
-            <strong className="font-semibold">Medalha Diamante no Festival Reinvent LG</strong>, e o WAVE e o CAIÇA ficaram em{' '}
-            <strong className="font-semibold">2º lugar na Semana de Engenharia</strong> de 2025 e 2024.
-          </p>
         </div>
       </div>
     </section>
