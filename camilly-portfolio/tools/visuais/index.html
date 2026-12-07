@@ -1,429 +1,202 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
-<style>html,body{margin:0;background:#1c1612;overflow:hidden}canvas{display:block}</style>
-<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<link rel="stylesheet" href="/node_modules/@fontsource-variable/instrument-sans/index.css" />
+<link rel="stylesheet" href="/node_modules/@fontsource-variable/bricolage-grotesque/index.css" />
+<style>
+/*
+ * Mockups conceituais das telas de cada projeto, no visual do portfólio (escuro + laranja).
+ * Dados fictícios e SEM métricas de resultado: só registros de exemplo, estados e rótulos.
+ */
+:root{--bg:#1b1510;--panel:#261e17;--panel2:#30261d;--line:rgba(244,241,236,.1);--txt:#f4f1ec;--mut:rgba(244,241,236,.62);--or:#ff8a3d;--or2:#ffb070;--gold:#d9b48c;--ok:#8fcf8f;--warn:#ffb070;--bad:#ff7a6b}
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:1200px;overflow:hidden;background:#1c1612;font-family:'Instrument Sans Variable',sans-serif;color:var(--txt)}
+.stage{position:relative;width:1600px;height:1200px;overflow:hidden;background:radial-gradient(ellipse 60% 55% at 50% 52%,#3a2416 0%,#22180f 45%,#1c1612 75%)}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(255,138,61,.34),transparent 48%)}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(transparent,rgba(18,14,11,.85))}
+.scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;perspective:2600px}
+/* notebook */
+.laptop{position:relative;transform:scale(1.12) rotateX(5deg) rotateY(-10deg) rotateZ(.5deg);transform-style:preserve-3d;filter:drop-shadow(0 60px 80px rgba(0,0,0,.65))}
+.lid{width:1180px;height:760px;background:#0d0a08;border-radius:26px 26px 12px 12px;padding:22px 22px 30px;border:2px solid #4a3a2c;box-shadow:inset 0 0 0 2px #000,0 0 160px rgba(255,138,61,.22)}
+.screen{width:1136px;height:708px;border-radius:8px;overflow:hidden;position:relative}
+.screen>.app{width:1280px;height:798px;transform:scale(.8875);transform-origin:0 0}
+.base{width:1340px;height:34px;margin-left:-80px;background:linear-gradient(#4a3a2c,#241b14);border-radius:0 0 30px 30px;position:relative}
+.base::before{content:"";position:absolute;left:50%;top:0;width:220px;height:12px;transform:translateX(-50%);background:#1a130e;border-radius:0 0 12px 12px}
+/* celular */
+.phones{display:flex;gap:70px;align-items:center;transform:scale(1.15) rotateX(5deg) rotateY(-10deg)}
+.phone{width:390px;height:800px;background:#0d0a08;border-radius:58px;padding:14px;border:2px solid #3a2d22;filter:drop-shadow(0 50px 70px rgba(0,0,0,.6));position:relative}
+.phone .pscreen{width:100%;height:100%;border-radius:46px;overflow:hidden;background:var(--bg);position:relative}
+.phone .notch{position:absolute;top:24px;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#000;border-radius:20px;z-index:5}
+/* app */
+.app{display:flex;background:var(--bg);font-size:15px}
+.side{width:230px;background:var(--panel);border-right:1px solid var(--line);padding:26px 18px;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin-bottom:22px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--or);display:grid;place-items:center;color:#1c1612;font-weight:800;font-size:13px}
+.nav{padding:9px 12px;border-radius:9px;color:var(--mut);font-size:14px}
+.nav.on{background:rgba(255,138,61,.14);color:var(--or2)}
+.main{flex:1;padding:26px 30px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end}
+.crumb{color:var(--mut);font-size:13px}
+h1{font-family:'Bricolage Grotesque Variable';font-size:27px;letter-spacing:-.02em;margin-top:4px}
+.search{width:240px;height:36px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.grid{display:grid;gap:18px;flex:1;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-height:0;overflow:hidden}
+.ct{font-weight:600;font-size:15px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.ct small{font-weight:400;color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{color:var(--mut);font-weight:500;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12px}
+td{padding:10px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.c-or{background:rgba(255,138,61,.16);color:var(--or2)}.c-ok{background:rgba(143,207,143,.14);color:var(--ok)}.c-bad{background:rgba(255,122,107,.15);color:var(--bad)}.c-mut{background:rgba(244,241,236,.08);color:var(--mut)}
+.btn{display:inline-block;padding:10px 18px;border-radius:10px;background:var(--or);color:#1c1612;font-weight:700;font-size:14px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.bar{height:8px;border-radius:9px;background:rgba(244,241,236,.08);overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:9px}
+.mut{color:var(--mut)}
+.row{display:flex;gap:10px;align-items:center}
+.steps{display:flex;gap:8px}.steps span{flex:1;padding:10px;border-radius:10px;background:rgba(244,241,236,.05);font-size:12.5px;text-align:center;color:var(--mut)}.steps span.done{background:rgba(255,138,61,.14);color:var(--or2)}.steps span.now{background:var(--or);color:#1c1612;font-weight:700}
+.field{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.field b{font-weight:600}
+.mask{letter-spacing:2px;color:var(--mut)}
+</style>
 </head>
 <body>
-<script type="module">
-/*
- * Estúdio de renderização dos visuais conceituais dos projetos.
- * Mesmo fundo, mesma luz, mesma paleta (escuro + laranja/ouro) para todos.
- * Nenhuma imagem imita uma tela real: as interfaces são blocos abstratos, sem dados.
- */
-import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-
-const W = 1600, H = 1200
+<div class="stage"><div class="scene" id="scene"></div></div>
+<script>
 const id = new URLSearchParams(location.search).get('id') || 'parts-collection'
+const side = (brand, ab, items, on) => `<div class="side"><div class="brand"><span class="logo">${ab}</span>${brand}</div>${items.map((x, i) => `<div class="nav ${i === on ? 'on' : ''}">${x}</div>`).join('')}</div>`
+const topbar = (crumb, title, extra = '<div class="search"></div>') => `<div class="top"><div><div class="crumb">${crumb}</div><h1>${title}</h1></div>${extra}</div>`
+const laptop = (inner) => `<div class="laptop"><div class="lid"><div class="screen"><div class="app" style="width:1280px;height:798px;transform:scale(.8875);transform-origin:0 0">${inner}</div></div></div><div class="base"></div></div>`
+const bars = (vals, hi = -1, h = 150) => `<div style="display:flex;align-items:flex-end;gap:12px;height:${h}px">${vals.map((v, i) => `<div style="flex:1;height:${v}%;border-radius:6px 6px 2px 2px;background:${i === hi ? 'var(--or)' : 'var(--gold)'};opacity:${i === hi ? 1 : .85}"></div>`).join('')}</div>`
+const wavePath = (w, h, anomaly) => { let d = `M0 ${h / 2}`; for (let x = 0; x <= w; x += 4) { let a = Math.sin(x * .09) * 18 * (0.6 + 0.4 * Math.sin(x * .013)); if (anomaly && x > w * .62 && x < w * .74) a *= 3.4; d += ` L${x} ${(h / 2 + a).toFixed(1)}` } return d }
+const leafSvg = (s = 1) => `<svg width="${180 * s}" height="${240 * s}" viewBox="0 0 180 240"><path d="M90 10 C160 70 165 170 90 230 C15 170 20 70 90 10Z" fill="#4f6b3a"/><path d="M90 20 L90 225" stroke="#9fbf7a" stroke-width="3"/>${[60, 95, 130, 165].map((y) => `<path d="M90 ${y} L${130} ${y - 30}" stroke="#9fbf7a" stroke-width="2"/><path d="M90 ${y} L${50} ${y - 30}" stroke="#9fbf7a" stroke-width="2"/>`).join('')}</svg>`
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
-renderer.setPixelRatio(1)
-renderer.setSize(W, H)
-renderer.toneMapping = THREE.ACESFilmicToneMapping
-renderer.toneMappingExposure = 1.05
-renderer.shadowMap.enabled = true
-renderer.shadowMap.type = THREE.PCFSoftShadowMap
-document.body.appendChild(renderer.domElement)
+const S = {
+  'parts-collection': () => laptop(side('Parts Collection', 'PC', ['Painel', 'Peças', 'Movimentações', 'Filiais', 'Mapa por estado', 'Relatórios'], 1) + `<div class="main">${topbar('Peças / Rastreio', 'Rastreio de peças entre filiais')}
+    <div class="grid" style="grid-template-columns:1.55fr 1fr">
+      <div class="card"><div class="ct">Movimentações recentes <small>dados fictícios</small></div><table><tr><th>Código</th><th>Peça</th><th>Origem → destino</th><th>Status</th></tr>
+      ${[['PC-0142', 'Placa principal', 'Filial A → Filial C', 'c-or', 'Em trânsito'], ['PC-0139', 'Painel traseiro', 'Filial B → Filial A', 'c-ok', 'Recebida'], ['PC-0137', 'Fonte', 'Filial C → Filial D', 'c-mut', 'Separada'], ['PC-0131', 'Módulo Wi-Fi', 'Filial A → Filial B', 'c-or', 'Em trânsito'], ['PC-0128', 'Controle remoto', 'Filial D → Filial A', 'c-ok', 'Recebida'], ['PC-0124', 'Cabo flat', 'Filial B → Filial C', 'c-bad', 'Divergência'], ['PC-0119', 'Alto-falante', 'Filial C → Filial A', 'c-ok', 'Recebida'], ['PC-0114', 'Suporte de parede', 'Filial A → Filial D', 'c-or', 'Em trânsito'], ['PC-0110', 'Tampa traseira', 'Filial D → Filial B', 'c-ok', 'Recebida'], ['PC-0106', 'Placa de energia', 'Filial B → Filial A', 'c-mut', 'Separada']].map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="mut">${r[2]}</td><td><span class="chip ${r[3]}">${r[4]}</span></td></tr>`).join('')}</table></div>
+      <div class="grid" style="grid-template-rows:1.15fr 1fr">
+        <div class="card"><div class="ct">Linha do tempo: PC-0142</div>${[['Registrada', 'Filial A', 1], ['Separada no almoxarifado', 'Filial A', 1], ['Em trânsito', 'para a Filial C', 2], ['Recebimento', 'Filial C', 0]].map(([t, s, st]) => `<div class="row" style="padding:7px 0"><span style="width:14px;height:14px;border-radius:50%;background:${st === 2 ? 'var(--or)' : st ? 'var(--gold)' : 'transparent'};border:2px solid ${st ? 'transparent' : 'var(--mut)'}"></span><div><div style="font-weight:600;font-size:14px">${t}</div><div class="mut" style="font-size:12px">${s}</div></div></div>`).join('')}</div>
+        <div class="card"><div class="ct">Distribuição por estado</div>${['AM', 'SP', 'PR', 'MG', 'PE'].map((u, i) => `<div class="row" style="margin:7px 0"><span style="width:30px" class="mut">${u}</span><div class="bar" style="flex:1"><i style="width:${[86, 64, 48, 36, 22][i]}%;${i === 0 ? 'background:var(--or)' : ''}"></i></div></div>`).join('')}</div>
+      </div></div></div>`),
 
-const scene = new THREE.Scene()
-scene.background = new THREE.Color('#1c1612')
-scene.fog = new THREE.Fog('#1c1612', 9, 22)
-const pm = new THREE.PMREMGenerator(renderer)
-scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture
-scene.environmentIntensity = 0.45
+  'notas-fiscais': () => laptop(side('Fluxo de Notas', 'NF', ['Caixa de entrada', 'Em validação', 'Assinaturas', 'Integração ERP', 'Auditoria'], 0) + `<div class="main">${topbar('Notas / Entrada', 'Leitura automática da nota')}
+    <div class="grid" style="grid-template-columns:1fr 1.15fr">
+      <div class="card" style="background:#ece5d8;color:#2b2520;position:relative"><div style="font-weight:800;font-size:18px">DANFE</div><div style="font-size:12px;opacity:.6;margin-bottom:16px">Documento auxiliar da nota fiscal (exemplo)</div>
+        ${['Emitente', 'CNPJ', 'Data de emissão', 'Valor total', 'Centro de custo'].map((f, i) => `<div style="position:relative;margin:12px 0;padding:10px 12px;border:${i === 1 || i === 3 ? '2px solid #ff8a3d' : '1px solid rgba(43,37,32,.2)'};border-radius:8px;font-size:12px"><span style="opacity:.6">${f}</span><div style="height:9px;width:${[70, 55, 35, 40, 50][i]}%;background:rgba(43,37,32,.35);border-radius:4px;margin-top:6px"></div></div>`).join('')}
+        <div style="margin-top:20px;height:56px;background:repeating-linear-gradient(90deg,#2b2520 0 3px,transparent 3px 6px,#2b2520 6px 7px,transparent 7px 11px)"></div>
+        <div style="position:absolute;left:0;right:0;top:46%;height:3px;background:#ff8a3d;box-shadow:0 0 24px 6px rgba(255,138,61,.6)"></div></div>
+      <div class="grid" style="grid-template-rows:auto auto 1fr">
+        <div class="card"><div class="ct">Campos identificados por OCR <small>dados fictícios</small></div>${['Emitente', 'CNPJ', 'Valor total', 'Centro de custo'].map((f) => `<div class="field"><span class="mut">${f}</span><b class="mask">••••••••</b></div>`).join('')}</div>
+        <div class="card"><div class="ct">Encaminhamento</div><div class="steps"><span class="done">Captura</span><span class="done">OCR</span><span class="now">Validação</span><span>ERP Senior</span><span>Assinatura</span></div></div>
+        <div class="card"><div class="ct">Validação dos setores</div>${[['Suprimentos', 'c-ok', 'Aprovado'], ['Contabilidade', 'c-or', 'Em análise'], ['Financeiro', 'c-mut', 'Aguardando']].map(([s, c, t]) => `<div class="field"><span>${s}</span><span class="chip ${c}">${t}</span></div>`).join('')}<div style="margin-top:14px" class="row"><span class="btn">Assinar com reconhecimento facial</span></div></div>
+      </div></div></div>`),
 
-const camera = new THREE.PerspectiveCamera(32, W / H, 0.1, 100)
-camera.position.set(5.2, 3.6, 7.2)
-camera.lookAt(0, 0.6, 0)
+  wave: () => laptop(side('WAVE', 'W', ['Monitoramento', 'Máquinas', 'Sensores ESP32', 'Alertas', 'Modelos'], 0) + `<div class="main">${topbar('Monitoramento / Tempo real', 'Monitoramento acústico')}
+    <div class="card"><div class="ct">Sinal acústico: Máquina 02 <span class="chip c-bad">Anomalia detectada</span></div>
+      <svg width="100%" height="190" viewBox="0 0 1000 190" preserveAspectRatio="none"><rect x="620" y="0" width="120" height="190" fill="rgba(255,122,107,.1)"/><path d="${wavePath(1000, 190, true)}" fill="none" stroke="#d9b48c" stroke-width="2.5"/></svg></div>
+    <div class="grid" style="grid-template-columns:1.4fr 1fr">
+      <div class="card"><div class="ct">Máquinas monitoradas <small>dados fictícios</small></div><table><tr><th>Máquina</th><th>Sensor</th><th>Status</th></tr>${[['Compressor 01', 'ESP32-01', 'c-ok', 'Normal'], ['Máquina 02', 'ESP32-02', 'c-bad', 'Anomalia'], ['Bomba hidráulica', 'ESP32-03', 'c-ok', 'Normal'], ['Esteira 04', 'ESP32-04', 'c-or', 'Atenção']].map((r) => `<tr><td>${r[0]}</td><td class="mut">${r[1]}</td><td><span class="chip ${r[2]}">${r[3]}</span></td></tr>`).join('')}</table></div>
+      <div class="card"><div class="ct">Alertas</div>${[['c-bad', 'Anomalia', 'Padrão sonoro fora do normal na Máquina 02'], ['c-or', 'Atenção', 'Variação gradual na Esteira 04']].map(([c, t, d]) => `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><span class="chip ${c}">${t}</span><div style="margin-top:6px;font-size:13.5px">${d}</div></div>`).join('')}</div>
+    </div></div>`),
 
-/* ---------- paleta ---------- */
-const C = {
-  negro: '#1c1612', obsid: '#231b15', obsid2: '#2e241c', ouro: '#d9b48c', barrento: '#b4865a',
-  laranja: '#ff8a3d', laranjaClaro: '#ffb070', espuma: '#f4f1ec', papel: '#e9e2d6',
-}
-const M = {
-  obsid: new THREE.MeshStandardMaterial({ color: C.obsid, roughness: 0.45, metalness: 0.3 }),
-  obsid2: new THREE.MeshStandardMaterial({ color: C.obsid2, roughness: 0.5, metalness: 0.25 }),
-  gold: new THREE.MeshStandardMaterial({ color: C.ouro, roughness: 0.25, metalness: 1 }),
-  steel: new THREE.MeshStandardMaterial({ color: '#9a9389', roughness: 0.38, metalness: 1 }),
-  glow: new THREE.MeshStandardMaterial({ color: C.laranja, emissive: C.laranja, emissiveIntensity: 1.5 }),
-  glowSoft: new THREE.MeshStandardMaterial({ color: C.laranjaClaro, emissive: C.laranjaClaro, emissiveIntensity: 0.6 }),
-  paper: new THREE.MeshStandardMaterial({ color: C.papel, roughness: 0.8 }),
-  glass: new THREE.MeshPhysicalMaterial({ color: '#f4e6d4', roughness: 0.08, metalness: 0, transmission: 0.9, thickness: 0.4, ior: 1.4, transparent: true, opacity: 0.9 }),
-  leaf: new THREE.MeshStandardMaterial({ color: '#4f6b3a', roughness: 0.55, side: THREE.DoubleSide }),
-}
+  caica: () => `<div class="phones">
+    <div class="phone"><div class="notch"></div><div class="pscreen" style="background:#0f0c09;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px">
+      <div style="font-weight:700;margin-top:30px">Aponte para a folha</div>
+      <div style="position:relative;padding:34px;border:0">${leafSvg(1.05)}${[['top:0;left:0', 'border-top', 'border-left'], ['top:0;right:0', 'border-top', 'border-right'], ['bottom:0;left:0', 'border-bottom', 'border-left'], ['bottom:0;right:0', 'border-bottom', 'border-right']].map(([p, a, b]) => `<span style="position:absolute;${p};width:46px;height:46px;${a}:4px solid var(--or);${b}:4px solid var(--or)"></span>`).join('')}</div>
+      <div class="mut" style="font-size:14px">Analisando a imagem...</div>
+      <div style="width:76px;height:76px;border-radius:50%;border:5px solid var(--txt);margin-bottom:20px"></div></div></div>
+    <div class="phone"><div class="notch"></div><div class="pscreen" style="padding:70px 26px 26px">
+      <div style="display:flex;justify-content:center;background:#16110d;border-radius:22px;padding:18px">${leafSvg(.7)}</div>
+      <span class="chip c-or" style="margin-top:18px">Planta identificada</span>
+      <div style="font-family:'Bricolage Grotesque Variable';font-size:30px;font-weight:800;margin-top:8px">Unha-de-gato</div>
+      <div class="mut" style="font-size:14px">Exemplo de resultado</div>
+      <div class="card" style="margin-top:16px;padding:14px"><div style="font-weight:600;font-size:14px">Uso tradicional</div><div style="height:8px;background:rgba(244,241,236,.12);border-radius:4px;margin-top:10px;width:90%"></div><div style="height:8px;background:rgba(244,241,236,.12);border-radius:4px;margin-top:8px;width:70%"></div></div>
+      <div class="card" style="margin-top:12px;padding:14px"><div style="font-weight:600;font-size:14px">Região</div><div class="mut" style="font-size:13px;margin-top:4px">Amazônia</div></div>
+    </div></div></div>`,
 
-/* ---------- estúdio comum ---------- */
-function studio() {
-  // piso com circuito bem fraco
-  const c = document.createElement('canvas'); c.width = c.height = 2048
-  const g = c.getContext('2d')
-  g.fillStyle = '#1a140f'; g.fillRect(0, 0, 2048, 2048)
-  g.strokeStyle = 'rgba(217,180,140,.14)'; g.lineWidth = 3
-  let s = 3; const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
-  for (let i = 0; i < 70; i++) {
-    let x = r() * 2048, y = r() * 2048; g.beginPath(); g.moveTo(x, y)
-    for (let k = 0; k < 4; k++) { if (k % 2) x += (r() - 0.5) * 500; else y += (r() - 0.5) * 500; g.lineTo(x, y) }
-    g.stroke(); g.fillStyle = 'rgba(217,180,140,.22)'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill()
-  }
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35, metalness: 0.4 }))
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true
-  scene.add(floor)
+  petzin: () => laptop(side('PetzIn', 'Pz', ['Painel', 'Reservas', 'Canis', 'Pets', 'Tutores'], 1) + `<div class="main">${topbar('Reservas / Nova', 'Nova reserva')}
+    <div class="grid" style="grid-template-columns:1fr 1.25fr">
+      <div class="card"><div class="ct">Dados da reserva <small>dados fictícios</small></div>${['Tutor', 'Pet', 'Check-in', 'Check-out', 'Canil'].map((f, i) => `<div style="margin-bottom:12px"><div class="mut" style="font-size:12px;margin-bottom:5px">${f}</div><div style="height:40px;border-radius:9px;background:var(--panel2);border:1px solid ${i === 4 ? 'var(--or)' : 'var(--line)'}"></div></div>`).join('')}
+        <div style="padding:10px 12px;border-radius:9px;background:rgba(255,122,107,.12);color:var(--bad);font-size:13px">Canil 03 já está lotado nesse período.</div>
+        <div class="row" style="margin-top:14px"><span class="btn">Confirmar reserva</span><span class="btn ghost">Cancelar</span></div></div>
+      <div class="card"><div class="ct">Disponibilidade dos canis</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">${Array.from({ length: 12 }, (_, i) => { const st = [1, 0, 2, 0, 1, 0, 0, 1, 0, 2, 0, 1][i]; return `<div style="padding:14px;border-radius:12px;background:${st === 2 ? 'rgba(255,122,107,.12)' : st ? 'rgba(255,138,61,.13)' : 'rgba(143,207,143,.1)'};border:1px solid var(--line)"><div style="font-weight:700;font-size:14px">Canil ${String(i + 1).padStart(2, '0')}</div><div style="font-size:12px;margin-top:4px;color:${st === 2 ? 'var(--bad)' : st ? 'var(--or2)' : 'var(--ok)'}">${st === 2 ? 'Lotado' : st ? 'Ocupado' : 'Livre'}</div></div>` }).join('')}</div></div>
+    </div></div>`),
 
-  const key = new THREE.SpotLight('#ffe2c2', 150, 30, 0.5, 0.8, 1.6)
-  key.position.set(4, 9, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004
-  scene.add(key, key.target)
-  const rim = new THREE.PointLight(C.laranja, 22, 16, 1.6); rim.position.set(-6, 4, -5); scene.add(rim)
-  const fill = new THREE.PointLight('#f4f1ec', 8, 12, 1.5); fill.position.set(5, 1.5, 6); scene.add(fill)
-  scene.add(new THREE.AmbientLight('#ffffff', 0.12))
-}
+  'rio-seguro': () => `<div style="display:flex;gap:60px;align-items:center;transform:scale(1.12) rotateY(-8deg) rotateX(4deg)">
+    <div class="phone"><div class="notch"></div><div class="pscreen" style="background:#000"><img src="/public/projetos/rio-seguro-tela-real.webp" style="width:100%;height:100%;object-fit:cover;object-position:top"></div></div>
+    <div style="width:560px;height:620px;border-radius:24px;overflow:hidden;border:2px solid #3a2d22;filter:drop-shadow(0 50px 70px rgba(0,0,0,.6))"><img src="/public/projetos/rio-seguro-prototipo.webp" style="width:100%;height:100%;object-fit:cover"></div></div>`,
 
-/* ---------- helpers ---------- */
-const add = (mesh, x = 0, y = 0, z = 0, parent = scene) => { mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh }
-const box = (w, h, d, mat, r = 0.04) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), mat)
-const cyl = (rt, rb, h, mat, seg = 48) => new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat)
+  'producao-qualidade': () => laptop(side('Chão de Fábrica', 'CF', ['Produção', 'Inspeção visual', 'Qualidade', 'Paradas', 'Relatórios'], 1) + `<div class="main">${topbar('Qualidade / Inspeção', 'Inspeção visual: Linha 2')}
+    <div class="grid" style="grid-template-columns:1.5fr 1fr">
+      <div class="card" style="background:#0d0a08;position:relative;padding:0"><div style="position:absolute;top:14px;left:16px;font-size:12px" class="mut">CAM 03, Linha 2 (imagem ilustrativa)</div>
+        <div style="position:absolute;left:0;right:0;bottom:70px;height:60px;background:repeating-linear-gradient(90deg,#2a2119 0 40px,#1d1712 40px 46px)"></div>
+        ${[130, 380, 630].map((x, i) => `<div style="position:absolute;left:${x}px;bottom:130px;width:150px;height:110px;background:#3a2d22;border-radius:8px"></div>${i === 1 ? `<div style="position:absolute;left:${x - 14}px;bottom:116px;width:178px;height:138px;border:3px solid var(--or);border-radius:6px"></div><div style="position:absolute;left:${x - 14}px;bottom:258px;background:var(--or);color:#1c1612;font-size:12px;font-weight:700;padding:3px 8px;border-radius:4px">Revisar</div>` : `<div style="position:absolute;left:${x - 10}px;bottom:120px;width:170px;height:130px;border:2px solid var(--ok);border-radius:6px;opacity:.7"></div>`}`).join('')}</div>
+      <div class="card"><div class="ct">Últimas inspeções <small>dados fictícios</small></div><table><tr><th>Item</th><th>Resultado</th></tr>${[['Painel frontal', 'c-ok', 'Aprovado'], ['Moldura', 'c-or', 'Revisar'], ['Painel frontal', 'c-ok', 'Aprovado'], ['Base', 'c-ok', 'Aprovado'], ['Moldura', 'c-ok', 'Aprovado'], ['Tampa', 'c-or', 'Revisar']].map((r) => `<tr><td>${r[0]}</td><td><span class="chip ${r[1]}">${r[2]}</span></td></tr>`).join('')}</table></div>
+    </div></div>`),
 
-/* interface abstrata (sem texto, sem dados): blocos e barras em laranja e ouro */
-function uiTexture(kind = 'dash', w = 1024, h = 640) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h
-  const g = c.getContext('2d')
-  g.fillStyle = '#16110d'; g.fillRect(0, 0, w, h)
-  const R = (x, y, ww, hh, col, rad = 10) => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, ww, hh, rad); g.fill() }
-  R(0, 0, w * 0.18, h, '#1f1812', 0)
-  for (let i = 0; i < 6; i++) R(w * 0.03, 40 + i * 60, w * 0.12, 16, i === 1 ? '#ff8a3d' : 'rgba(244,241,236,.18)', 8)
-  if (kind === 'dash') {
-    for (let i = 0; i < 3; i++) R(w * 0.22 + i * w * 0.26, 40, w * 0.23, 110, '#241c15')
-    for (let i = 0; i < 3; i++) R(w * 0.24 + i * w * 0.26, 70, w * 0.08, 26, i === 0 ? '#ffb070' : 'rgba(244,241,236,.55)', 6)
-    R(w * 0.22, 180, w * 0.48, h - 220, '#241c15')
-    for (let i = 0; i < 12; i++) { const bh = 60 + ((i * 37) % 180); R(w * 0.25 + i * w * 0.035, h - 60 - bh, w * 0.022, bh, i === 8 ? '#ff8a3d' : '#d9b48c', 4) }
-    R(w * 0.72, 180, w * 0.25, h - 220, '#241c15')
-    for (let i = 0; i < 7; i++) R(w * 0.74, 210 + i * 52, w * 0.21, 20, i === 2 ? 'rgba(255,138,61,.8)' : 'rgba(244,241,236,.14)', 6)
-  } else if (kind === 'map') {
-    R(w * 0.22, 40, w * 0.75, h - 80, '#241c15')
-    g.strokeStyle = 'rgba(217,180,140,.35)'; g.lineWidth = 3
-    g.beginPath(); g.moveTo(w * 0.35, h * 0.25); g.bezierCurveTo(w * 0.5, h * 0.15, w * 0.75, h * 0.3, w * 0.8, h * 0.55); g.bezierCurveTo(w * 0.7, h * 0.8, w * 0.45, h * 0.85, w * 0.35, h * 0.6); g.closePath(); g.stroke()
-    ;[[0.45, 0.35], [0.62, 0.45], [0.52, 0.65], [0.72, 0.6]].forEach(([x, y], i) => { g.fillStyle = i === 1 ? '#ff8a3d' : '#d9b48c'; g.beginPath(); g.arc(w * x, h * y, 14, 0, 7); g.fill() })
-  } else if (kind === 'leaf') {
-    R(0, 0, w, h, '#16110d', 0)
-    g.strokeStyle = '#ff8a3d'; g.lineWidth = 8
-    const m = 0.2
-    ;[[m, m, 1, 1], [1 - m, m, -1, 1], [m, 0.62, 1, -1], [1 - m, 0.62, -1, -1]].forEach(([x, y, sx, sy]) => { g.beginPath(); g.moveTo(w * x, h * y + sy * 60); g.lineTo(w * x, h * y); g.lineTo(w * x + sx * 60, h * y); g.stroke() })
-    R(w * 0.12, h * 0.72, w * 0.76, 40, 'rgba(244,241,236,.85)', 12)
-    R(w * 0.12, h * 0.8, w * 0.5, 26, 'rgba(255,138,61,.9)', 10)
-  } else if (kind === 'form') {
-    R(w * 0.22, 40, w * 0.75, h - 80, '#241c15')
-    for (let r2 = 0; r2 < 3; r2++) for (let k = 0; k < 4; k++) R(w * 0.26 + k * w * 0.17, 80 + r2 * 120, w * 0.15, 90, (r2 * 4 + k) % 5 === 1 ? '#ff8a3d' : (r2 * 4 + k) % 3 ? '#3a2d22' : '#d9b48c', 10)
-    R(w * 0.26, h - 120, w * 0.3, 50, '#ff8a3d', 12)
-  } else if (kind === 'chat') {
-    R(w * 0.22, 40, w * 0.75, h - 80, '#241c15')
-    R(w * 0.3, 90, w * 0.4, 60, 'rgba(244,241,236,.2)', 20)
-    R(w * 0.48, 180, w * 0.42, 60, '#ff8a3d', 20)
-    R(w * 0.3, 270, w * 0.5, 90, 'rgba(244,241,236,.2)', 20)
-    R(w * 0.26, h - 120, w * 0.66, 56, '#1a140f', 28)
-  } else if (kind === 'sheet') {
-    R(0, 0, w, h, '#1d1712', 0)
-    for (let r2 = 0; r2 < 9; r2++) for (let k = 0; k < 6; k++) R(20 + k * (w - 40) / 6, 20 + r2 * (h - 40) / 9, (w - 40) / 6 - 8, (h - 40) / 9 - 8, r2 === 0 ? '#3a2d22' : (r2 + k) % 7 === 0 ? '#ff8a3d' : 'rgba(244,241,236,.1)', 6)
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
-  return t
-}
-function screenMat(kind) { const t = uiTexture(kind); return new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.75, roughness: 0.3 }) }
+  'portal-interno': () => laptop(side('Portal Interno', 'PI', ['Início', 'Suprimentos', 'Contabilidade', 'Financeiro', 'Auditoria', 'Assinaturas'], 0) + `<div class="main">${topbar('Portal / Início', 'Bom dia')}
+    <div class="grid" style="grid-template-columns:repeat(3,1fr);flex:0 0 auto">${['Suprimentos', 'Contabilidade', 'Financeiro'].map((s, i) => `<div class="card"><div style="width:34px;height:34px;border-radius:10px;background:${i === 0 ? 'var(--or)' : 'rgba(255,138,61,.18)'}"></div><div style="font-weight:700;margin-top:12px">${s}</div><div class="mut" style="font-size:13px;margin-top:2px">${['Pedidos e cotações', 'Classificação e conferência', 'Programação e aprovação'][i]}</div><span class="chip c-or" style="margin-top:10px">Pendências</span></div>`).join('')}</div>
+    <div class="grid" style="grid-template-columns:1.5fr 1fr">
+      <div class="card"><div class="ct">Aguardando sua aprovação <small>dados fictícios</small></div><table><tr><th>Processo</th><th>Setor</th><th>Etapa</th><th></th></tr>${[['Pedido de compra', 'Suprimentos', 'c-or', 'Aprovação'], ['Lançamento contábil', 'Contabilidade', 'c-mut', 'Conferência'], ['Pagamento', 'Financeiro', 'c-or', 'Aprovação'], ['Cotação', 'Suprimentos', 'c-ok', 'Concluído']].map((r) => `<tr><td>${r[0]}</td><td class="mut">${r[1]}</td><td><span class="chip ${r[2]}">${r[3]}</span></td><td><span class="btn" style="padding:5px 12px;font-size:12px">Assinar</span></td></tr>`).join('')}</table></div>
+      <div class="card"><div class="ct">Trilha de auditoria</div>${['Pedido aprovado em Suprimentos', 'Nota classificada pela Contabilidade', 'Documento assinado eletronicamente', 'Pagamento programado'].map((t, i) => `<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px"><span style="width:9px;height:9px;border-radius:50%;background:${i ? 'var(--gold)' : 'var(--or)'}"></span>${t}</div>`).join('')}</div>
+    </div></div>`),
 
-/* papel de nota fiscal: linhas e código de barras abstratos */
-function paperTexture() {
-  const c = document.createElement('canvas'); c.width = 600; c.height = 800
-  const g = c.getContext('2d'); g.fillStyle = '#eee7db'; g.fillRect(0, 0, 600, 800)
-  g.fillStyle = '#2b2520'; g.fillRect(40, 40, 260, 26)
-  g.fillStyle = 'rgba(43,37,32,.35)'; for (let i = 0; i < 14; i++) g.fillRect(40, 110 + i * 34, i % 3 ? 520 : 340, 12)
-  g.fillStyle = '#ff8a3d'; g.fillRect(40, 600, 200, 30)
-  g.fillStyle = '#2b2520'; let x = 40; while (x < 560) { const bw = 2 + ((x * 7) % 9); g.fillRect(x, 680, bw, 80); x += bw + 4 }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
-}
+  etiquetas: () => laptop(side('Relatórios de Qualidade', 'RQ', ['Inspeções', 'Leitura de etiquetas', 'Relatórios'], 1) + `<div class="main">${topbar('Qualidade / Etiquetas', 'Leitura automática de etiquetas')}
+    <div class="grid" style="grid-template-columns:1fr 1.5fr">
+      <div class="card"><div class="ct">Etiqueta capturada <small>exemplo</small></div><div style="background:#ece5d8;color:#2b2520;border-radius:10px;padding:18px;font-size:13px;font-weight:600">
+        ${['MODEL', 'S/N', 'MFD', 'POWER'].map((f, i) => `<div style="display:flex;gap:12px;margin:8px 0;${i < 2 ? 'outline:2px solid #ff8a3d;outline-offset:3px;border-radius:3px' : ''}"><span style="width:70px">${f}</span><span style="flex:1;height:10px;margin-top:4px;background:rgba(43,37,32,.35);border-radius:3px"></span></div>`).join('')}
+        <div style="margin-top:14px;height:60px;background:repeating-linear-gradient(90deg,#2b2520 0 2px,transparent 2px 5px,#2b2520 5px 8px,transparent 8px 10px)"></div></div>
+        <div class="mut" style="margin-top:12px;font-size:13px">Campos lidos pelo Power Automate</div></div>
+      <div class="card"><div class="ct">Relatório preenchido automaticamente <small>dados fictícios</small></div><table><tr><th>Modelo</th><th>Número de série</th><th>Status</th></tr>${['TV 55"', 'TV 43"', 'TV 50"', 'TV 55"', 'TV 65"', 'TV 43"', 'TV 50"'].map((m, i) => `<tr><td>${m}</td><td class="mask">••••••••••</td><td><span class="chip ${i === 4 ? 'c-or' : 'c-ok'}">${i === 4 ? 'Revisar' : 'Preenchido'}</span></td></tr>`).join('')}</table></div>
+    </div></div>`),
 
-function device(kind, w, h, d, screenKind, parent = scene) {
-  const grp = new THREE.Group()
-  const body = box(w, h, d, M.obsid2, Math.min(w, h) * 0.06); body.castShadow = true; grp.add(body)
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.92, h * 0.88), screenMat(screenKind))
-  scr.position.z = d / 2 + 0.002; grp.add(scr)
-  parent.add(grp); return grp
+  'testes-tvs': () => laptop(side('Test Tracker', 'TT', ['Visão geral', 'Modelos', 'Fases', 'Resultados'], 1) + `<div class="main">${topbar('NPI / Testes', 'Acompanhamento de testes: TVs e monitores')}
+    <div class="card" style="flex:1"><div class="ct">Modelos em teste <small>dados fictícios</small></div><table><tr><th>Modelo</th><th>Tipo</th><th>Fase</th><th>Andamento</th><th>Resultado</th></tr>${[['Modelo A', 'TV 55"', 'EVT', 35, 'c-or', 'Em teste'], ['Modelo B', 'TV 65"', 'DVT', 60, 'c-ok', 'Aprovado'], ['Modelo C', 'Monitor 27"', 'PVT', 85, 'c-ok', 'Aprovado'], ['Modelo D', 'Monitor 24"', 'DVT', 50, 'c-bad', 'Reprovado'], ['Modelo E', 'TV 43"', 'EVT', 20, 'c-or', 'Em teste'], ['Modelo F', 'TV 50"', 'PVT', 90, 'c-ok', 'Aprovado']].map((r) => `<tr><td>${r[0]}</td><td class="mut">${r[1]}</td><td><span class="chip c-mut">${r[2]}</span></td><td style="width:240px"><div class="bar"><i style="width:${r[3]}%"></i></div></td><td><span class="chip ${r[4]}">${r[5]}</span></td></tr>`).join('')}</table></div></div>`),
+
+  ncr: () => laptop(side('Qualidade', 'Q', ['Não conformidades', 'Áreas', 'Tendências', 'Relatórios'], 0) + `<div class="main">${topbar('Qualidade / Análise', 'Monitoramento de não conformidades')}
+    <div class="grid" style="grid-template-columns:1.4fr 1fr">
+      <div class="card"><div class="ct">Ocorrências ao longo do tempo <small>dados fictícios</small></div><svg width="100%" height="200" viewBox="0 0 600 200" preserveAspectRatio="none"><path d="M0 120 C60 90 100 140 160 110 S260 60 320 100 S420 150 480 90 S560 70 600 80" fill="none" stroke="#ff8a3d" stroke-width="3"/><path d="M0 160 C80 150 140 170 220 150 S380 140 460 150 S560 130 600 140" fill="none" stroke="#d9b48c" stroke-width="2" opacity=".7"/></svg></div>
+      <div class="card"><div class="ct">Por área</div>${bars([80, 62, 48, 35, 24], 0, 190)}<div class="row mut" style="justify-content:space-between;font-size:11.5px;margin-top:8px"><span>Montagem</span><span>Inspeção</span><span>Embalagem</span><span>Teste</span><span>Outros</span></div></div>
+      <div class="card" style="grid-column:span 2"><div class="ct">Ocorrências abertas</div><table><tr><th>Área</th><th>Tipo</th><th>Status</th></tr>${[['Montagem', 'Encaixe', 'c-or', 'Em análise'], ['Inspeção final', 'Acabamento', 'c-mut', 'Aguardando ação'], ['Embalagem', 'Identificação', 'c-ok', 'Fechada']].map((r) => `<tr><td>${r[0]}</td><td class="mut">${r[1]}</td><td><span class="chip ${r[2]}">${r[3]}</span></td></tr>`).join('')}</table></div>
+    </div></div>`),
+
+  rpa: () => laptop(side('Central de Robôs', 'R', ['Robôs', 'Execuções', 'Agendamentos', 'Logs'], 0) + `<div class="main">${topbar('RPA / Robôs', 'Central de automações')}
+    <div class="grid" style="grid-template-columns:1.35fr 1fr">
+      <div class="card"><div class="ct">Robôs <small>dados fictícios</small></div><table><tr><th>Rotina</th><th>Área</th><th>Status</th></tr>${[['Baixa de apontamentos', 'Produção', 'c-or', 'Executando'], ['Consolidação de relatórios', 'Qualidade', 'c-ok', 'Concluído'], ['Atualização de cadastros', 'Engenharia', 'c-ok', 'Concluído'], ['Envio de pendências', 'Qualidade', 'c-mut', 'Agendado'], ['Conferência de estoque', 'Logística', 'c-ok', 'Concluído']].map((r) => `<tr><td>${r[0]}</td><td class="mut">${r[1]}</td><td><span class="chip ${r[2]}">${r[3]}</span></td></tr>`).join('')}</table></div>
+      <div class="card" style="background:#0d0a08;font-family:ui-monospace,monospace;font-size:12.5px;line-height:2"><div class="ct" style="font-family:'Instrument Sans Variable'">Log de execução</div>${['Robô "Baixa de apontamentos" iniciado', 'Login no sistema realizado', 'Lendo planilha de entrada', 'Lançando registros no sistema', 'Gerando comprovante', 'Execução em andamento...'].map((l, i) => `<div><span style="color:var(--or2)">BotCity</span> <span class="mut">›</span> ${l}</div>`).join('')}</div>
+    </div></div>`),
+
+  'integracao-dados': () => laptop(side('Planilhas', 'XL', ['Consolidado', 'Por filial', 'Integrações'], 0) + `<div class="main">${topbar('Planilhas / Consolidado', 'Consolidado de vendas', '<span class="chip c-ok">Atualizado automaticamente via API</span>')}
+    <div class="grid" style="grid-template-columns:1.6fr 1fr">
+      <div class="card" style="padding:0"><table style="font-size:13px"><tr>${['', 'A', 'B', 'C', 'D', 'E'].map((h) => `<th style="text-align:center;background:var(--panel2)">${h}</th>`).join('')}</tr><tr><td class="mut" style="text-align:center">1</td>${['Data', 'Filial', 'Pedidos', 'Origem', 'Atualizado'].map((h) => `<td style="font-weight:700">${h}</td>`).join('')}</tr>${Array.from({ length: 10 }, (_, i) => `<tr><td class="mut" style="text-align:center">${i + 2}</td><td class="mask">••/••</td><td>Unidade ${(i % 4) + 1}</td><td class="mask">•••</td><td>API do ERP</td><td><span class="chip ${i < 2 ? 'c-or' : 'c-ok'}">${i < 2 ? 'agora' : 'ok'}</span></td></tr>`).join('')}</table></div>
+      <div class="card" style="background:#0d0a08;font-family:ui-monospace,monospace;font-size:12.5px;line-height:1.9"><div class="ct" style="font-family:'Instrument Sans Variable'">Apps Script</div><div><span style="color:var(--or2)">function</span> atualizarConsolidado() {</div><div>&nbsp;&nbsp;<span style="color:var(--or2)">const</span> dados = buscarDoERP()</div><div>&nbsp;&nbsp;planilha.escrever(dados)</div><div>&nbsp;&nbsp;registrarExecucao()</div><div>}</div><div class="mut" style="margin-top:12px">// execução agendada</div></div>
+    </div></div>`),
+
+  dashboards: () => laptop(side('Painel Gerencial', 'PG', ['Visão geral', 'Financeiro', 'Marketing', 'RH', 'Suprimentos'], 0) + `<div class="main">${topbar('Painéis / Visão geral', 'Indicadores por setor')}
+    <div class="grid" style="grid-template-columns:1.3fr 1fr 1fr">
+      <div class="card"><div class="ct">Chamados por setor <small>dados fictícios</small></div>${bars([72, 55, 40, 63], 0, 200)}<div class="row mut" style="justify-content:space-between;font-size:12px;margin-top:8px"><span>Financeiro</span><span>Marketing</span><span>RH</span><span>Suprimentos</span></div></div>
+      <div class="card"><div class="ct">Por prioridade</div><div style="width:190px;height:190px;margin:10px auto;border-radius:50%;background:conic-gradient(var(--or) 0 40%,var(--gold) 40% 75%,rgba(244,241,236,.15) 75%);mask:radial-gradient(circle,transparent 52%,#000 53%);-webkit-mask:radial-gradient(circle,transparent 52%,#000 53%)"></div><div class="row mut" style="justify-content:center;gap:16px;font-size:12px"><span>Alta</span><span>Média</span><span>Baixa</span></div></div>
+      <div class="card"><div class="ct">Responsáveis</div>${['Equipe A', 'Equipe B', 'Equipe C', 'Equipe D', 'Equipe E'].map((e, i) => `<div style="margin:11px 0"><div style="font-size:13px;margin-bottom:5px">${e}</div><div class="bar"><i style="width:${[82, 66, 54, 41, 30][i]}%"></i></div></div>`).join('')}</div>
+      <div class="card" style="grid-column:span 3"><div class="ct">Evolução dos chamados</div><svg width="100%" height="120" viewBox="0 0 900 120" preserveAspectRatio="none"><path d="M0 90 C100 70 170 85 260 60 S420 70 520 45 S700 55 900 30" fill="none" stroke="#ff8a3d" stroke-width="3"/></svg></div>
+    </div></div>`),
+
+  mascote: () => laptop(side('Portal Interno', 'PI', ['Início', 'Suprimentos', 'Contabilidade', 'Financeiro', 'RH'], 0) + `<div class="main" style="position:relative">${topbar('Portal / Início', 'Bom dia')}
+    <div class="grid" style="grid-template-columns:repeat(3,1fr);flex:0 0 auto;opacity:.55">${['Suprimentos', 'Contabilidade', 'Financeiro'].map((s) => `<div class="card"><div style="width:34px;height:34px;border-radius:10px;background:rgba(255,138,61,.18)"></div><div style="font-weight:700;margin-top:12px">${s}</div></div>`).join('')}</div>
+    <div class="card" style="opacity:.55;flex:1"></div>
+    <div style="position:absolute;right:30px;bottom:26px;width:430px;background:var(--panel);border:1px solid rgba(255,138,61,.4);border-radius:18px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.5)">
+      <div class="row" style="padding:16px;background:var(--panel2)"><span class="logo" style="border-radius:50%">IA</span><div><div style="font-weight:700">Assistente do portal</div><div class="mut" style="font-size:12px">Inteligência artificial</div></div></div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;font-size:13.5px">
+        <div style="align-self:flex-end;background:var(--or);color:#1c1612;padding:10px 14px;border-radius:14px 14px 4px 14px;max-width:80%">Como faço para pedir um item de compra?</div>
+        <div style="background:var(--panel2);padding:10px 14px;border-radius:14px 14px 14px 4px;max-width:85%">Acesse Suprimentos, abra "Novo pedido" e preencha os itens. Depois é só enviar para aprovação.</div>
+        <div style="align-self:flex-end;background:var(--or);color:#1c1612;padding:10px 14px;border-radius:14px 14px 4px 14px;max-width:80%">E onde acompanho a aprovação?</div>
+        <div style="height:42px;border-radius:21px;background:var(--bg);border:1px solid var(--line);margin-top:6px"></div></div></div>
+    </div>`),
 }
 
-function laptop(x, z, ry, kind = 'dash') {
-  const grp = new THREE.Group()
-  const base = box(3.2, 0.12, 2.1, M.obsid2, 0.05); base.castShadow = true; base.position.y = 0.06; grp.add(base)
-  const lidG = new THREE.Group(); lidG.position.set(0, 0.12, -1.02); lidG.rotation.x = -0.25
-  const lid = device('lid', 3.2, 2.05, 0.08, kind, lidG); lid.position.y = 1.02
-  grp.add(lidG)
-  const pad = box(1, 0.01, 0.6, new THREE.MeshStandardMaterial({ color: '#2a2119', roughness: 0.4 })); pad.position.set(0, 0.125, 0.6); grp.add(pad)
-  grp.position.set(x, 0, z); grp.rotation.y = ry; scene.add(grp); return grp
-}
-
-function phone(x, y, z, ry, kind, rx = 0) {
-  const g = device('phone', 1.15, 2.35, 0.1, kind); g.position.set(x, y, z); g.rotation.set(rx, ry, 0); return g
-}
-
-function arc(a, b, height, mat = M.glow, radius = 0.025) {
-  const mid = a.clone().add(b).multiplyScalar(0.5); mid.y += height
-  const curve = new THREE.QuadraticBezierCurve3(a, mid, b)
-  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, radius, 10, false), mat); scene.add(m); return curve
-}
-
-function esp32(x, y, z, s = 1, ry = 0) {
-  const g = new THREE.Group()
-  g.add(box(2.2, 0.08, 1.1, M.obsid, 0.02))
-  const can = box(1.0, 0.1, 0.8, M.steel, 0.02); can.position.set(0.35, 0.09, 0); g.add(can)
-  for (let i = 0; i < 12; i++) for (const zz of [-0.5, 0.5]) { const p = cyl(0.03, 0.03, 0.02, M.gold, 12); p.position.set(-0.95 + i * 0.17, 0.05, zz); g.add(p) }
-  for (let i = 0; i < 5; i++) { const t = box(0.015, 0.005, 0.5, M.glowSoft, 0.002); t.position.set(0.98 + i * 0.03, 0.045, 0); g.add(t) }
-  const led = box(0.06, 0.03, 0.04, M.glow, 0.01); led.position.set(-0.85, 0.06, 0.25); g.add(led)
-  g.traverse((o) => { o.castShadow = true })
-  g.position.set(x, y, z); g.scale.setScalar(s); g.rotation.y = ry; scene.add(g); return g
-}
-
-/* ---------- cenas ---------- */
-const scenes = {
-  'parts-collection'() {
-    // filiais como plataformas; peças em caixas; rotas acesas entre elas; tablet com mapa abstrato
-    const hubs = [[-2.6, -0.8], [-0.6, -2.4], [2.2, -1.4], [1.0, 1.2]]
-    hubs.forEach(([x, z], i) => {
-      add(cyl(0.95, 1.05, 0.22, M.obsid2), x, 0.11, z)
-      add(new THREE.Mesh(new THREE.TorusGeometry(0.97, 0.018, 8, 80), i === 3 ? M.glow : M.gold), x, 0.235, z).rotation.x = -Math.PI / 2
-      const n = 2 + (i % 3)
-      for (let k = 0; k < n; k++) add(box(0.42, 0.42, 0.42, k === 0 && i === 1 ? M.glowSoft : M.obsid, 0.05), x - 0.3 + (k % 2) * 0.55, 0.47 + Math.floor(k / 2) * 0.45, z - 0.15 + Math.floor(k / 2) * 0.1)
-    })
-    const P = hubs.map(([x, z]) => new THREE.Vector3(x, 0.3, z))
-    arc(P[0], P[1], 1.6); arc(P[1], P[2], 1.8); arc(P[2], P[3], 1.4, M.glowSoft); arc(P[3], P[0], 1.2, M.glowSoft)
-    const c = arc(P[0], P[2], 2.6, M.gold, 0.012)
-    const moving = add(box(0.3, 0.3, 0.3, M.glow, 0.04)); moving.position.copy(c.getPoint(0.42))
-    const tab = device('tab', 2.4, 1.6, 0.08, 'map'); tab.position.set(3.0, 1.7, 1.6); tab.rotation.set(-0.35, -0.55, 0.05)
-    camera.position.set(5.6, 4.6, 7.6); camera.lookAt(0.2, 0.7, -0.4)
-  },
-  'notas-fiscais'() {
-    const tex = paperTexture()
-    const pm2 = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, color: '#cfc6b8' })
-    for (let i = 0; i < 6; i++) {
-      const s = add(box(1.8, 0.02, 2.4, pm2, 0.01), -0.6 + i * 0.12, 0.5 + i * 0.3, -0.2 - i * 0.05)
-      s.rotation.set(-0.15 + i * 0.04, 0.35 - i * 0.06, 0.05 * i)
-    }
-    // feixe de leitura (OCR)
-    const beam = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.05), M.glow); beam.position.set(0.0, 1.6, 0.3); beam.rotation.set(-0.4, 0.3, 0); scene.add(beam)
-    const haze = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.9), new THREE.MeshBasicMaterial({ color: C.laranja, transparent: true, opacity: 0.08, side: THREE.DoubleSide })); haze.position.copy(beam.position); haze.rotation.copy(beam.rotation); haze.position.y -= 0.35; scene.add(haze)
-    // anel de reconhecimento facial (abstrato)
-    const ring = new THREE.Group()
-    for (let k = 0; k < 4; k++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.035, 12, 48, Math.PI / 3), k % 2 ? M.gold : M.glow); t.rotation.z = k * Math.PI / 2 + 0.25; ring.add(t) }
-    const dot = add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 24, 24), M.glow), 0, 0, 0, ring)
-    ring.position.set(2.5, 1.7, 0.6); ring.rotation.y = -0.6; scene.add(ring)
-    // selo de aprovado
-    const seal = add(cyl(0.45, 0.45, 0.08, M.gold), 2.2, 0.06, 2.0)
-    const chk = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.04, 10, 40), M.glow); chk.rotation.x = -Math.PI / 2; chk.position.set(2.2, 0.12, 2.0); scene.add(chk)
-    camera.position.set(5.2, 4.4, 6.8); camera.lookAt(0.5, 1.0, 0.2)
-  },
-  wave() {
-    esp32(-1.3, 0.06, 1.1, 1.5, 0.35)
-    // microfone/sensor
-    const mic = add(cyl(0.28, 0.28, 0.9, M.obsid2), -2.9, 0.45, -0.4); add(cyl(0.3, 0.3, 0.08, M.gold), -2.9, 0.92, -0.4)
-    const grill = add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.steel), -2.9, 0.95, -0.4)
-    // onda sonora com um trecho de anomalia
-    const pts = []
-    for (let i = 0; i <= 400; i++) {
-      const t = i / 400, x = -2.2 + t * 5.6
-      let a = 0.18 * Math.sin(t * 60) * (0.6 + 0.4 * Math.sin(t * 7))
-      if (t > 0.62 && t < 0.74) a *= 3.2
-      pts.push(new THREE.Vector3(x, 1.9 + a, -0.8 + t * 0.4))
-    }
-    const curve = new THREE.CatmullRomCurve3(pts)
-    scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 800, 0.022, 8, false), M.gold))
-    const anom = new THREE.CatmullRomCurve3(pts.slice(248, 296))
-    scene.add(new THREE.Mesh(new THREE.TubeGeometry(anom, 200, 0.04, 8, false), M.glow))
-    // marcador da anomalia
-    const mk = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.02, 10, 60), M.glowSoft); mk.position.set(pts[272].x, 1.9, pts[272].z); scene.add(mk)
-    // painel
-    const tab = device('tab', 2.2, 1.4, 0.07, 'dash'); tab.position.set(2.6, 0.75, 1.5); tab.rotation.set(-0.5, -0.45, 0)
-    camera.position.set(4.6, 4.0, 8.4); camera.lookAt(0.3, 1.25, 0)
-  },
-  caica() {
-    const ph = phone(-1.0, 1.35, 0.2, 0.35, 'leaf', -0.08)
-    // folha 3D
-    const sh = new THREE.Shape()
-    sh.moveTo(0, -1.1); sh.bezierCurveTo(0.75, -0.6, 0.85, 0.5, 0, 1.2); sh.bezierCurveTo(-0.85, 0.5, -0.75, -0.6, 0, -1.1)
-    const leaf = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2, curveSegments: 40 }), M.leaf)
-    leaf.position.set(1.5, 1.55, 0.6); leaf.rotation.set(-0.3, -0.5, -0.5); leaf.castShadow = true; scene.add(leaf)
-    const vein = new THREE.Group(); leaf.add(vein)
-    const v = new THREE.Mesh(new THREE.BoxGeometry(0.02, 2.1, 0.03), M.glowSoft); v.position.set(0, 0.05, 0.03); vein.add(v)
-    for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.55, 0.02), M.gold); b.position.set(s * 0.22, -0.6 + i * 0.35, 0.03); b.rotation.z = s * 0.9; vein.add(b) }
-    // moldura de leitura ao redor da folha
-    const fr = new THREE.Group()
-    const L = 0.45, d = 1.25
-    ;[[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sy]) => {
-      const a = new THREE.Mesh(new THREE.BoxGeometry(L, 0.04, 0.04), M.glow); a.position.set(sx * (d - L / 2), sy * d * 1.15, 0); fr.add(a)
-      const b = new THREE.Mesh(new THREE.BoxGeometry(0.04, L, 0.04), M.glow); b.position.set(sx * d, sy * (d * 1.15 - L / 2), 0); fr.add(b)
-    })
-    fr.position.copy(leaf.position); fr.rotation.set(-0.25, -0.5, 0); scene.add(fr)
-    // pontos de luz (partículas de análise)
-    for (let i = 0; i < 26; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), M.glowSoft); p.position.set(0.3 + Math.random() * 1.2, 1.0 + Math.random() * 1.4, 0.2 + Math.random() * 0.8); scene.add(p) }
-    camera.position.set(3.8, 3.2, 7.8); camera.lookAt(0.3, 1.3, 0.2)
-  },
-  petzin() {
-    // canis como blocos; ocupados acesos; cadeado (controle de concorrência); tela de reservas
-    for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) {
-      const on = (r * 4 + k) % 3 === 0
-      const b = add(box(0.85, 0.7, 0.85, M.obsid2, 0.08), -2.2 + k * 1.0, 0.35, -1.6 + r * 1.0)
-      const door = add(box(0.5, 0.42, 0.02, on ? M.glowSoft : M.gold, 0.03), -2.2 + k * 1.0, 0.35, -1.6 + r * 1.0 + 0.43)
-    }
-    const lock = new THREE.Group()
-    lock.add(box(0.8, 0.65, 0.3, M.gold, 0.08))
-    const sh = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.06, 14, 40, Math.PI), M.steel); sh.position.y = 0.32; lock.add(sh)
-    const kh = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.32, 20), M.glow); kh.rotation.x = Math.PI / 2; lock.add(kh)
-    lock.traverse((o) => (o.castShadow = true)); lock.position.set(2.4, 1.6, 0.4); lock.rotation.y = -0.5; scene.add(lock)
-    const tab = device('tab', 2.4, 1.5, 0.07, 'form'); tab.position.set(1.5, 0.85, 2.0); tab.rotation.set(-0.55, -0.35, 0)
-    camera.position.set(5.0, 4.8, 7.4); camera.lookAt(0.1, 0.6, 0)
-  },
-  'rio-seguro'() {
-    // água escura com ondas; estação IoT: poste, anemômetro, pluviômetro, ESP32, luz de alerta
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(14, 8, 120, 60), new THREE.MeshStandardMaterial({ color: '#120d0a', roughness: 0.32, metalness: 0.7 }))
-    const pos = water.geometry.attributes.position
-    for (let i = 0; i < pos.count; i++) pos.setZ(i, Math.sin(pos.getX(i) * 9) * 0.006)
-    water.geometry.computeVertexNormals(); water.rotation.x = -Math.PI / 2; water.position.set(0, 0.02, 1.6); scene.add(water)
-    add(cyl(0.07, 0.07, 3.4, M.steel), 0, 1.7, -0.5)
-    const top = new THREE.Group(); top.position.set(0, 3.45, -0.5); scene.add(top)
-    add(cyl(0.03, 0.03, 0.5, M.steel), 0, 0.25, 0, top)
-    for (let k = 0; k < 3; k++) {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.03, 0.03), M.steel); arm.position.set(Math.cos(k * 2.09) * 0.37, 0.5, Math.sin(k * 2.09) * 0.37); arm.rotation.y = -k * 2.09; top.add(arm)
-      const cup = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 12, 0, Math.PI), M.gold); cup.position.set(Math.cos(k * 2.09) * 0.75, 0.5, Math.sin(k * 2.09) * 0.75); cup.rotation.y = -k * 2.09 + Math.PI / 2; top.add(cup)
-    }
-    add(cyl(0.25, 0.2, 0.7, M.obsid2), 0.9, 2.3, -0.5); add(cyl(0.27, 0.27, 0.05, M.gold), 0.9, 2.66, -0.5)
-    const arm2 = add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 0.05), M.steel), 0.45, 2.0, -0.5)
-    esp32(-0.9, 1.6, -0.3, 0.5, 0.2).rotation.z = Math.PI / 2
-    add(new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 24), M.glow), 0, 3.55, -0.5)
-    const ph = phone(2.6, 1.3, 1.4, -0.5, 'dash', -0.1)
-    camera.position.set(5.2, 3.4, 9.6); camera.lookAt(0.4, 2.0, 0)
-  },
-  'producao-qualidade'() {
-    // esteira com produtos, câmera de inspeção com cone de luz e caixa de detecção
-    add(box(7, 0.3, 1.3, M.obsid2, 0.05), 0, 0.5, 0)
-    for (let i = 0; i < 14; i++) add(cyl(0.12, 0.12, 1.32, M.steel, 20), -3.3 + i * 0.5, 0.36, 0).rotation.x = Math.PI / 2
-    ;[-2.4, -0.8, 0.8, 2.4].forEach((x, i) => add(box(0.7, 0.6, 0.7, i === 2 ? M.obsid : M.obsid, 0.06), x, 0.95, 0))
-    add(cyl(0.06, 0.06, 2.4, M.steel), 0.8, 2.1, -1.0)
-    const camG = new THREE.Group(); camG.position.set(0.8, 2.9, -0.4); scene.add(camG)
-    camG.add(box(0.6, 0.4, 0.5, M.obsid2, 0.05))
-    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.12, 32), M.glow); lens.rotation.x = Math.PI / 2; lens.position.set(0, -0.15, 0.25); camG.add(lens); camG.rotation.x = 0.9
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.8, 1.7, 40, 1, true), new THREE.MeshBasicMaterial({ color: C.laranja, transparent: true, opacity: 0.09, side: THREE.DoubleSide })); cone.position.set(0.8, 2.0, -0.05); scene.add(cone)
-    const bb = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.95, 0.85, 0.95)), new THREE.LineBasicMaterial({ color: C.laranja })); bb.position.set(0.8, 0.98, 0); scene.add(bb)
-    const tab = device('tab', 2.0, 1.3, 0.07, 'dash'); tab.position.set(2.9, 1.0, 2.0); tab.rotation.set(-0.45, -0.5, 0)
-    camera.position.set(5.0, 4.0, 7.4); camera.lookAt(0.3, 1.0, 0)
-  },
-  'portal-interno'() {
-    const core = add(box(1.1, 1.1, 1.1, M.glass, 0.12), 0, 1.6, 0)
-    add(box(0.5, 0.5, 0.5, M.glow, 0.08), 0, 1.6, 0)
-    const spots = [[-2.6, 1.1, -1.0], [-1.0, 2.9, -1.6], [2.4, 2.3, -1.0], [2.0, 0.9, 1.4]]
-    spots.forEach(([x, y, z], i) => {
-      const p = device('p', 1.5, 1.0, 0.06, i === 2 ? 'form' : 'dash'); p.position.set(x, y, z); p.lookAt(camera.position.x * 0.6, y, camera.position.z)
-      arc(new THREE.Vector3(x, y, z), new THREE.Vector3(0, 1.6, 0), 0.4, i % 2 ? M.glowSoft : M.glow, 0.018)
-    })
-    add(cyl(1.6, 1.7, 0.12, M.obsid2), 0, 0.06, 0)
-    camera.position.set(5.2, 4.2, 7.6); camera.lookAt(0, 1.5, 0)
-  },
-  etiquetas() {
-    // TV, etiqueta com código de barras, feixe e relatório preenchido
-    const tv = new THREE.Group(); scene.add(tv)
-    tv.add(box(4.0, 2.4, 0.12, M.obsid2, 0.05)); tv.position.set(-0.6, 1.8, -0.8); tv.rotation.y = 0.25
-    const tvs = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 2.1), screenMat('dash')); tvs.position.z = 0.062; tv.add(tvs)
-    const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.2), new THREE.MeshStandardMaterial({ map: paperTexture(), roughness: 0.85, color: '#bdb4a6' })); lbl.position.set(1.35, -0.35, 0.075); tv.add(lbl)
-    add(box(0.6, 0.06, 0.5, M.steel, 0.02), -0.6, 0.03, -0.6); add(cyl(0.05, 0.05, 0.6, M.steel), -0.6, 0.35, -0.7)
-    const beam = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.04), M.glow); beam.position.set(0.3, 1.35, -0.55); beam.rotation.y = 0.25; scene.add(beam)
-    const rep = device('rep', 1.5, 2.0, 0.05, 'sheet'); rep.position.set(2.6, 1.15, 1.2); rep.rotation.set(-0.15, -0.55, 0)
-    arc(new THREE.Vector3(0.7, 1.4, -0.4), new THREE.Vector3(2.1, 1.3, 1.1), 0.9, M.glowSoft, 0.02)
-    camera.position.set(4.6, 3.6, 7.8); camera.lookAt(0.6, 1.2, 0)
-  },
-  'testes-tvs'() {
-    ;[-2.4, 0, 2.4].forEach((x, i) => {
-      const t = device('tv', 2.0, 1.25, 0.08, 'dash'); t.position.set(x, 1.5 + (i === 1 ? 0.2 : 0), -0.6 + Math.abs(x) * 0.15); t.rotation.y = -x * 0.12
-      add(cyl(0.04, 0.04, 0.8, M.steel), x, 0.5, -0.7 + Math.abs(x) * 0.15)
-    })
-    // etapas de teste: discos em sequência, os concluídos acesos
-    for (let k = 0; k < 6; k++) {
-      add(cyl(0.3, 0.3, 0.12, k < 3 ? M.glow : k === 3 ? M.glowSoft : M.obsid2), -2.5 + k * 1.0, 0.08, 1.6)
-      if (k < 5) add(box(0.5, 0.03, 0.04, k < 3 ? M.gold : M.obsid2, 0.01), -2.0 + k * 1.0, 0.1, 1.6)
-    }
-    camera.position.set(4.2, 3.4, 8.2); camera.lookAt(0, 1.0, 0)
-  },
-  ncr() {
-    for (let i = 0; i < 7; i++) for (let k = 0; k < 2; k++) {
-      const h = 0.4 + ((i * 3 + k * 5) % 7) * 0.32 + (i === 4 && k === 0 ? 1.0 : 0)
-      add(box(0.5, h, 0.5, i === 4 && k === 0 ? M.glow : k ? M.obsid2 : M.gold, 0.04), -2.4 + i * 0.75, h / 2, -0.8 + k * 0.8)
-    }
-    const tri = new THREE.Shape(); tri.moveTo(0, 0.8); tri.lineTo(0.7, -0.45); tri.lineTo(-0.7, -0.45); tri.closePath()
-    const hole = new THREE.Path(); hole.moveTo(0, 0.45); hole.lineTo(0.38, -0.25); hole.lineTo(-0.38, -0.25); hole.closePath(); tri.holes.push(hole)
-    const t = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 0.12, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02 }), M.glow)
-    t.position.set(2.9, 2.9, 1.2); t.rotation.y = -0.5; scene.add(t)
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 0.1), M.glow); bar.position.set(0, 0.12, 0.06); t.add(bar)
-    camera.position.set(4.8, 4.0, 7.4); camera.lookAt(0.2, 1.1, 0)
-  },
-  rpa() {
-    // braço robótico movendo blocos de uma pilha para outra
-    const base = add(cyl(0.6, 0.7, 0.3, M.obsid2), 0, 0.15, 0)
-    const j1 = new THREE.Group(); j1.position.set(0, 0.3, 0); j1.rotation.y = 0.6; scene.add(j1)
-    const s1 = new THREE.Group(); s1.rotation.z = 0.5; j1.add(s1)
-    const a1 = box(0.32, 1.8, 0.32, M.gold, 0.1); a1.position.y = 0.9; a1.castShadow = true; s1.add(a1)
-    const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 24), M.obsid2); e1.position.y = 1.8; s1.add(e1)
-    const s2 = new THREE.Group(); s2.position.y = 1.8; s2.rotation.z = -1.6; s1.add(s2)
-    const a2 = box(0.26, 1.5, 0.26, M.gold, 0.1); a2.position.y = 0.75; a2.castShadow = true; s2.add(a2)
-    const grip = box(0.5, 0.12, 0.3, M.glow, 0.04); grip.position.y = 1.55; s2.add(grip)
-    for (let i = 0; i < 3; i++) add(box(0.5, 0.5, 0.5, M.obsid, 0.06), -2.4, 0.25 + i * 0.52, 0.4)
-    for (let i = 0; i < 2; i++) add(box(0.5, 0.5, 0.5, i === 1 ? M.glowSoft : M.obsid, 0.06), 2.2, 0.25 + i * 0.52, -0.6)
-    camera.position.set(5.0, 3.8, 7.6); camera.lookAt(0, 1.2, 0)
-  },
-  'integracao-dados'() {
-    // banco (cilindros) -> tubos -> planilha com células acendendo
-    for (let i = 0; i < 3; i++) { add(cyl(0.8, 0.8, 0.42, M.obsid2), -2.4, 0.25 + i * 0.5, -0.4); add(cyl(0.81, 0.81, 0.04, M.gold), -2.4, 0.47 + i * 0.5, -0.4) }
-    const sheet = add(box(2.6, 0.05, 2.0, new THREE.MeshStandardMaterial({ map: uiTexture('sheet', 1000, 760), emissive: '#ffffff', emissiveMap: uiTexture('sheet', 1000, 760), emissiveIntensity: 0.5 }), 0.03), 1.8, 1.2, 0.6)
-    sheet.rotation.set(-0.9, -0.45, 0)
-    for (let k = 0; k < 3; k++) arc(new THREE.Vector3(-1.6, 1.3 - k * 0.3, -0.4), new THREE.Vector3(0.9, 1.3 - k * 0.15, 0.4), 0.6 - k * 0.15, k === 1 ? M.glow : M.gold, 0.03)
-    for (let i = 0; i < 8; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), M.glow); const c2 = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-1.6, 1.0, -0.4), new THREE.Vector3(-0.35, 1.45, 0), new THREE.Vector3(0.9, 1.15, 0.4)); p.position.copy(c2.getPoint(i / 8)); scene.add(p) }
-    camera.position.set(4.6, 4.0, 7.6); camera.lookAt(0, 1.1, 0)
-  },
-  dashboards() {
-    const panel = new THREE.Group(); panel.position.set(-0.2, 0, -0.3); scene.add(panel)
-    const pl = add(box(5, 0.1, 3.2, M.obsid2, 0.05), 0, 0.05, 0, panel)
-    for (let i = 0; i < 8; i++) { const h = 0.3 + ((i * 5) % 8) * 0.18; add(box(0.28, h, 0.28, i === 5 ? M.glow : M.gold, 0.04), -2.0 + i * 0.36, 0.1 + h / 2, -0.6, panel) }
-    const donut = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.16, 20, 80, Math.PI * 1.35), M.glow); donut.rotation.x = -Math.PI / 2; donut.position.set(1.4, 0.3, -0.5); panel.add(donut)
-    const rest = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.16, 20, 80, Math.PI * 0.65), M.obsid); rest.rotation.set(-Math.PI / 2, 0, Math.PI * 1.35); rest.position.copy(donut.position); panel.add(rest)
-    const pts = []; for (let i = 0; i < 40; i++) pts.push(new THREE.Vector3(-2.0 + i * 0.1, 0.35 + Math.sin(i * 0.35) * 0.15 + i * 0.012, 0.8))
-    panel.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 200, 0.03, 8), M.glowSoft))
-    ;[0, 1, 2, 3].forEach((k) => add(box(0.9, 0.12, 0.5, k === 1 ? M.glowSoft : M.obsid, 0.04), 1.2 + (k % 2) * 1.0 - 0.4, 0.16, 0.6 + Math.floor(k / 2) * 0.6, panel))
-    camera.position.set(4.2, 5.0, 6.6); camera.lookAt(0, 0.4, 0)
-  },
-  mascote() {
-    // assistente: esfera de luz original, com balões de conversa em 3D, dentro de um portal (tela)
-    const scr = device('tab', 3.6, 2.3, 0.08, 'chat'); scr.position.set(-0.8, 1.6, -1.2); scr.rotation.y = 0.2
-    const orb = add(new THREE.Mesh(new THREE.SphereGeometry(0.65, 48, 48), M.glass), 1.9, 1.6, 0.8)
-    add(new THREE.Mesh(new THREE.SphereGeometry(0.32, 32, 32), M.glow), 1.9, 1.6, 0.8)
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.02, 10, 80), M.gold); ring.position.set(1.9, 1.6, 0.8); ring.rotation.set(1.2, 0.2, 0); scene.add(ring)
-    const bub = (x, y, z, w, mat) => { const b = add(box(w, 0.5, 0.18, mat, 0.22), x, y, z); b.rotation.y = -0.35; return b }
-    bub(0.4, 2.7, 0.6, 1.5, M.obsid2); bub(0.9, 2.05, 1.2, 1.1, M.glowSoft)
-    add(cyl(1.2, 1.3, 0.1, M.obsid2), 1.9, 0.05, 0.8)
-    camera.position.set(4.6, 3.4, 7.8); camera.lookAt(0.4, 1.5, 0)
-  },
-}
-
-studio()
-;(scenes[id] || scenes['parts-collection'])()
-
-const composer = new EffectComposer(renderer)
-composer.addPass(new RenderPass(scene, camera))
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.32, 0.45, 0.9))
-composer.addPass(new OutputPass())
-composer.render()
-// vinheta: escurece as bordas por cima do render
-const v = document.createElement('canvas'); v.width = W; v.height = H
-document.body.dataset.done = '1'
+document.getElementById('scene').innerHTML = (S[id] || S['parts-collection'])()
+document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r })))).then(() => { document.body.dataset.done = '1' })
 </script>
 </body>
 </html>

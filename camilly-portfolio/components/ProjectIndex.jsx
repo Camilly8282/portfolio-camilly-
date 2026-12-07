@@ -37,7 +37,7 @@ function Detail({ p, onClose }) {
     return () => window.__lenis?.start()
   }, [])
   const real = p.images.find((i) => i.real)
-  const img = real || { src: p.cover, alt: `Representação conceitual em 3D do projeto ${p.title}` }
+  const img = real || { src: p.cover, alt: `Mockup conceitual das telas do projeto ${p.title}` }
   return (
     <dialog
       ref={ref}
@@ -54,7 +54,7 @@ function Detail({ p, onClose }) {
       >
         <figure className="relative bg-espuma/5">
           <img src={asset(img.src)} alt={img.alt} className="aspect-[4/3] h-full w-full object-cover" />
-          {!real && <ConceptTag confidential={p.confidential} />}
+          {!real && <ConceptTag p={p} />}
         </figure>
         <div className="p-6 md:p-9">
           <div className="flex items-start justify-between gap-4">
@@ -73,7 +73,7 @@ function Detail({ p, onClose }) {
           <p className="mt-5 leading-relaxed text-espuma/85">{p.summary}</p>
           <div className="mt-5"><StackBadges tech={p.tech} size="sm" /></div>
           <p className="mt-5 text-sm text-espuma/60">
-            {real ? 'Imagem real do projeto.' : 'Imagem: representação conceitual em 3D, não é captura de tela.'}
+            {real ? 'Imagem real do projeto.' : 'Imagem: mockup conceitual com dados fictícios, não é captura de tela.'}
             {p.confidential && ' Código e telas não são públicos.'}
           </p>
           {p.repo && (
@@ -163,7 +163,7 @@ export default function ProjectIndex() {
                               className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
                             />
                           </span>
-                          <ConceptTag className="!text-[0.7rem]" />
+                          <ConceptTag p={p} className="!text-[0.7rem]" />
                           {p.award && (
                             <span className="absolute bottom-3 left-3 z-20 rounded-full bg-barrento-claro px-3 py-1 text-xs font-semibold text-negro">{p.award.split(' — ')[0]}</span>
                           )}
@@ -195,7 +195,7 @@ export default function ProjectIndex() {
             </AnimatePresence>
           </motion.ul>
         </LayoutGroup>
-        <p className="mt-14 text-sm text-espuma/60">Imagens dos projetos: representações conceituais em 3D criadas para este portfólio. Não são capturas de tela; os sistemas corporativos não têm telas públicas.</p>
+        <p className="mt-14 text-sm text-espuma/60">Imagens dos projetos: mockups conceituais com dados fictícios, criados para este portfólio. Não são capturas de tela; os sistemas corporativos não têm telas públicas. No Rio Seguro, a tela e o protótipo são reais.</p>
       </div>
       {open && <Detail p={open} onClose={() => setOpen(null)} />}
     </section>

@@ -539,7 +539,7 @@ export const projects = list
   ...p,
   number: String(i + 1).padStart(2, '0'),
   impact: IMPACT[p.id],
-  // visual conceitual 3D gerado para o portfólio (representação, não é print)
+  // mockup conceitual das telas (dados fictícios); no Rio Seguro, tela e protótipo reais
   cover: `projetos/conceito/${p.id}.webp`,
   // rótulo de origem: empresa, ou o tipo do projeto quando não há empresa
   origin: p.org || (p.id === 'petzin' ? 'Projeto pessoal' : 'Projeto acadêmico'),

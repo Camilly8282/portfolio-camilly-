@@ -1,16 +1,15 @@
-# Visuais conceituais dos projetos
+# Mockups dos projetos
 
-As 15 imagens em `public/projetos/conceito/` são **representações conceituais em 3D**, geradas com Three.js neste estúdio
-(mesmo fundo, mesma luz e mesma paleta escura com laranja/ouro). Nenhuma imita uma tela real: as interfaces são blocos abstratos, sem dados.
+As imagens em `public/projetos/conceito/` são **mockups conceituais** das telas de cada projeto, no visual do portfólio
+(escuro + laranja), dentro de um notebook ou celular. Os dados são fictícios e não há métricas de resultado nas telas.
+No Rio Seguro, a tela do app e a foto do protótipo são **reais**.
 
-Para gerar de novo:
+Para gerar de novo (a partir da pasta `camilly-portfolio/`):
 
 ```bash
-cd tools/visuais
-ln -s ../../node_modules/three three
-python3 -m http.server 4180 &
-python3 render.py parts-collection,notas-fiscais,wave,caica,petzin   # salva PNGs em out/
+python3 -m http.server 4190 &
+cd tools/visuais && mkdir -p out && python3 render.py parts-collection,petzin   # salva PNGs em out/
 ```
 
 Depois converta para `.webp` (1600×1200) em `public/projetos/conceito/<id>.webp`.
-Cada projeto é uma função em `scenes` dentro de `index.html`.
+Cada tela é uma função em `S` dentro de `index.html`.

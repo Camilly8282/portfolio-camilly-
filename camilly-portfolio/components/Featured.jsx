@@ -40,11 +40,15 @@ export function StackBadges({ tech, size = 'md' }) {
   )
 }
 
-/* selo sobre a imagem: deixa claro que é uma representação, não um print */
-export function ConceptTag({ confidential, className = '' }) {
+/* selo sobre a imagem: deixa claro o que é real e o que é representação */
+export function ConceptTag({ p, className = '' }) {
+  const real = p?.id === 'rio-seguro'
+  const text = real
+    ? 'Tela e protótipo reais'
+    : `Mockup conceitual, dados fictícios${p?.confidential ? ', sem telas públicas' : ''}`
   return (
     <span className={`absolute left-3 top-3 z-20 rounded-full bg-[#120e0b]/85 px-3 py-1 text-xs text-espuma/85 backdrop-blur ${className}`}>
-      Representação conceitual{confidential ? ', sem telas públicas' : ''}
+      {text}
     </span>
   )
 }
@@ -61,13 +65,13 @@ function Scene({ p, index }) {
                 <img
                   data-img
                   src={asset(p.cover)}
-                  alt={`Representação conceitual em 3D do projeto ${p.title}`}
+                  alt={`Mockup conceitual das telas do projeto ${p.title}`}
                   width={1600}
                   height={1200}
                   loading="lazy"
                   className="absolute inset-x-0 -top-[5%] h-[110%] w-full object-cover"
                 />
-                <ConceptTag confidential={p.confidential} />
+                <ConceptTag p={p} />
               </div>
             </TiltCard>
           </figure>

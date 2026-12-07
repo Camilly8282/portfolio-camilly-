@@ -121,4 +121,4 @@ Cada projeto em destaque é lido em 5 segundos, sempre nesta ordem:
 
 Ordem: do mais forte para o menos forte (Parts Collection, Notas Fiscais, WAVE, CAIÇA, PetzIn). A grade dos 15 segue a mesma ordem e o mesmo padrão em versão compacta: imagem, título, 1 frase de impacto, selos e GitHub quando houver.
 
-**Imagens:** 15 representações conceituais em 3D, geradas no estúdio de `tools/visuais/` com a mesma luz, fundo e paleta. Cada imagem leva o selo "Representação conceitual" (e "sem telas públicas" nos projetos corporativos). Fotos e telas reais (Rio Seguro) aparecem só no painel de detalhes, rotuladas como reais.
+**Imagens:** mockups das telas de cada projeto (o que o sistema faz: rastreio de peças, leitura da nota, monitoramento acústico, identificação da planta, reserva de canis...), no visual do portfólio, dentro de notebook ou celular, com a mesma luz e o mesmo fundo. Dados fictícios e nenhuma métrica de resultado nas telas. Cada imagem leva o selo "Mockup conceitual, dados fictícios" (e "sem telas públicas" nos corporativos). No Rio Seguro, a capa usa a tela e a foto reais do protótipo, com o selo "Tela e protótipo reais". Gerador em `tools/visuais/`.
