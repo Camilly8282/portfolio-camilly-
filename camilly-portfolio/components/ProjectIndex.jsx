@@ -1,7 +1,8 @@
 'use client'
 
 /**
- * Sala 2 — Os 15 projetos em grade filtrável.
+ * Sala 2 — Os 15 projetos em grade filtrável, no mesmo padrão dos cases em versão compacta:
+ * imagem conceitual, título, 1 frase de impacto, selos de stack e botão do GitHub quando há repositório público.
  * Blocos com larguras e proporções diferentes (ritmo editorial, não cards iguais), imagens com tilt e brilho.
  * O filtro reorganiza a grade com animação de layout (Framer Motion).
  * Clicar abre o resumo num painel (<dialog>), que fecha com Esc, no X ou clicando fora.
@@ -14,13 +15,14 @@ import { asset } from '@/lib/asset'
 import MotionSplit from './fx/MotionSplit'
 import TiltCard from './fx/TiltCard'
 import Magnetic from './fx/Magnetic'
+import { StackBadges, ConceptTag } from './Featured'
 
 /* ritmo da grade: [colunas de 12, proporção da imagem] */
 const RHYTHM = [
-  [7, 'aspect-[16/10]'], [5, 'aspect-[4/5]'],
+  [7, 'aspect-[16/10]'], [5, 'aspect-[4/3]'],
   [4, 'aspect-[4/3]'], [4, 'aspect-[4/3]'], [4, 'aspect-[4/3]'],
-  [5, 'aspect-[4/5]'], [7, 'aspect-[16/10]'],
-  [6, 'aspect-[3/2]'], [6, 'aspect-[3/2]'],
+  [5, 'aspect-[4/3]'], [7, 'aspect-[16/10]'],
+  [6, 'aspect-[16/10]'], [6, 'aspect-[16/10]'],
 ]
 const SPAN = { 4: 'md:col-span-4', 5: 'md:col-span-5', 6: 'md:col-span-6', 7: 'md:col-span-7' }
 const ease = [0.16, 1, 0.3, 1]
@@ -34,7 +36,8 @@ function Detail({ p, onClose }) {
     window.__lenis?.stop()
     return () => window.__lenis?.start()
   }, [])
-  const img = p.images[0]
+  const real = p.images.find((i) => i.real)
+  const img = real || { src: p.cover, alt: `Representação conceitual em 3D do projeto ${p.title}` }
   return (
     <dialog
       ref={ref}
@@ -49,8 +52,9 @@ function Detail({ p, onClose }) {
         transition={{ duration: 0.4, ease }}
         className="grid max-h-[90svh] overflow-y-auto border border-espuma/10 bg-[#120e0b] md:grid-cols-2"
       >
-        <figure className="bg-espuma/5">
+        <figure className="relative bg-espuma/5">
           <img src={asset(img.src)} alt={img.alt} className="aspect-[4/3] h-full w-full object-cover" />
+          {!real && <ConceptTag confidential={p.confidential} />}
         </figure>
         <div className="p-6 md:p-9">
           <div className="flex items-start justify-between gap-4">
@@ -67,9 +71,9 @@ function Detail({ p, onClose }) {
           <h3 id="detail-title" className="display mt-2 text-[clamp(2rem,3.6vw,3.2rem)]">{p.title}</h3>
           {p.award && <p className="mt-3 font-semibold text-barrento-claro">{p.award}</p>}
           <p className="mt-5 leading-relaxed text-espuma/85">{p.summary}</p>
-          <p className="mt-5 text-sm text-espuma/60">{p.tech.join(', ')}</p>
+          <div className="mt-5"><StackBadges tech={p.tech} size="sm" /></div>
           <p className="mt-5 text-sm text-espuma/60">
-            {img.real ? 'Imagem real do projeto.' : 'Visual conceitual, com dados fictícios.'}
+            {real ? 'Imagem real do projeto.' : 'Imagem: representação conceitual em 3D, não é captura de tela.'}
             {p.confidential && ' Código e telas não são públicos.'}
           </p>
           {p.repo && (
@@ -146,20 +150,22 @@ export default function ProjectIndex() {
                     exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.25 } }}
                     transition={{ duration: 0.5, ease }}
                   >
-                    <button type="button" onClick={() => setOpen(p)} className="group block w-full text-left" aria-haspopup="dialog">
+                    <button type="button" onClick={() => setOpen(p)} className="group block w-full text-left" aria-haspopup="dialog" aria-label={`Ver resumo: ${p.title}`}>
                       <TiltCard max={7}>
-                        <span className={`relative block overflow-hidden bg-espuma/5 ${aspect}`}>
+                        <span className={`relative block overflow-hidden rounded-[6px] bg-espuma/5 ${aspect}`}>
                           <span data-par className="absolute inset-x-0 -top-[8%] block h-[116%]">
                             <img
-                              src={asset(p.images[0].src)}
+                              src={asset(p.cover)}
                               alt=""
+                              width={1600}
+                              height={1200}
                               loading="lazy"
                               className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
-                              style={{ objectPosition: p.images[0].cover || 'center' }}
                             />
                           </span>
+                          <ConceptTag className="!text-[0.7rem]" />
                           {p.award && (
-                            <span className="absolute left-3 top-3 z-20 rounded-full bg-[#120e0b]/90 px-3 py-1 text-xs text-barrento-claro">{p.award.split(' — ')[0]}</span>
+                            <span className="absolute bottom-3 left-3 z-20 rounded-full bg-barrento-claro px-3 py-1 text-xs font-semibold text-negro">{p.award.split(' — ')[0]}</span>
                           )}
                         </span>
                       </TiltCard>
@@ -169,17 +175,27 @@ export default function ProjectIndex() {
                         </span>
                         <span aria-hidden="true" className="shrink-0 text-xl transition-transform duration-300 group-hover:rotate-90">+</span>
                       </span>
-                      <span className="mt-1 block text-sm text-espuma/65">
-                        {p.origin}, {p.categories.slice(0, 2).join(' e ').toLowerCase()}
-                      </span>
+                      <span className="mt-1 block text-sm text-espuma/60">{p.origin}</span>
                     </button>
+                    <p className="mt-3 max-w-[60ch] leading-relaxed text-espuma/85">{p.impact}</p>
+                    <div className="mt-4"><StackBadges tech={p.tech} size="sm" /></div>
+                    {p.repo && (
+                      <a
+                        href={p.repo}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-4 inline-flex items-center gap-2 rounded-full bg-espuma px-4 py-2 text-sm font-semibold text-negro transition-colors duration-300 hover:bg-barrento-claro"
+                      >
+                        Ver código no GitHub
+                      </a>
+                    )}
                   </motion.li>
                 )
               })}
             </AnimatePresence>
           </motion.ul>
         </LayoutGroup>
-        <p className="mt-14 text-sm text-espuma/60">Imagens dos projetos: visuais conceituais com dados fictícios, exceto onde indicado.</p>
+        <p className="mt-14 text-sm text-espuma/60">Imagens dos projetos: representações conceituais em 3D criadas para este portfólio. Não são capturas de tela; os sistemas corporativos não têm telas públicas.</p>
       </div>
       {open && <Detail p={open} onClose={() => setOpen(null)} />}
     </section>

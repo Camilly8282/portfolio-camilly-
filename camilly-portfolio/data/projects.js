@@ -16,9 +16,11 @@
  * ================================================================
  */
 
+import { ORDER, IMPACT } from './cases'
+
 export const CATEGORIES = ['Todos', 'Desenvolvimento Web', 'Mobile', 'Inteligência Artificial', 'Automação', 'Dados', 'Indústria', 'IoT']
 
-export const projects = [
+const list = [
   {
     id: 'parts-collection',
     title: 'Parts Collection System',
@@ -529,9 +531,16 @@ export const projects = [
     repo: '',
     demo: '',
   },
-].map((p, i) => ({
+]
+
+export const projects = list
+  .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id))
+  .map((p, i) => ({
   ...p,
   number: String(i + 1).padStart(2, '0'),
+  impact: IMPACT[p.id],
+  // visual conceitual 3D gerado para o portfólio (representação, não é print)
+  cover: `projetos/conceito/${p.id}.webp`,
   // rótulo de origem: empresa, ou o tipo do projeto quando não há empresa
   origin: p.org || (p.id === 'petzin' ? 'Projeto pessoal' : 'Projeto acadêmico'),
 }))

@@ -1,7 +1,8 @@
 'use client'
 
 /**
- * Sala 1 — Projetos em destaque. Cada projeto é uma cena de tela cheia (desktop):
+ * Sala 1 — Projetos em destaque, como cases para recrutadores:
+ * título, problema (1 frase), meu papel, resultado (1 frase) e selos de stack, nessa ordem. Cada projeto é uma cena de tela cheia (desktop):
  * a cena fica presa, a imagem conceitual "abre" de um recorte pequeno até o quadro inteiro,
  * o título sobe letra por letra e Problema / Solução / Resultado entram em sequência.
  * A imagem tem tilt 3D com brilho que segue o mouse (no celular, o tilt segue o scroll).
@@ -14,79 +15,113 @@ import SplitText from './SplitText'
 import { motion } from 'framer-motion'
 import MotionSplit from './fx/MotionSplit'
 import TiltCard from './fx/TiltCard'
+import Magnetic from './fx/Magnetic'
 import { projects } from '@/data/projects'
 import { featured } from '@/data/featured'
 import { asset } from '@/lib/asset'
 
 const items = featured.map((f) => ({ ...projects.find((p) => p.id === f.id), ...f }))
 
+/* selos de stack: legíveis no celular, quebram linha */
+export function StackBadges({ tech, size = 'md' }) {
+  return (
+    <ul className="flex flex-wrap gap-2" aria-label="Tecnologias">
+      {tech.map((t) => (
+        <li
+          key={t}
+          className={`rounded-full border border-barrento-claro/40 bg-barrento-claro/10 font-medium text-espuma ${
+            size === 'sm' ? 'px-2.5 py-1 text-[0.78rem]' : 'px-3 py-1.5 text-sm'
+          }`}
+        >
+          {t}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/* selo sobre a imagem: deixa claro que é uma representação, não um print */
+export function ConceptTag({ confidential, className = '' }) {
+  return (
+    <span className={`absolute left-3 top-3 z-20 rounded-full bg-[#120e0b]/85 px-3 py-1 text-xs text-espuma/85 backdrop-blur ${className}`}>
+      Representação conceitual{confidential ? ', sem telas públicas' : ''}
+    </span>
+  )
+}
+
 function Scene({ p, index }) {
-  const img = p.images[0]
-  const why = p.confidential ? 'Sistema corporativo sem telas públicas.' : 'Não é um print do projeto.'
   return (
     <article data-scene className="relative md:h-[240vh]">
       <div data-stage className="relative flex flex-col bg-[#120e0b]/50 py-16 text-espuma md:sticky md:top-0 md:h-svh md:py-0">
-        <div className="wrap flex flex-1 flex-col md:grid md:grid-cols-12 md:items-center md:gap-8 md:pt-20 md:pb-10">
-          {/* imagem conceitual */}
-          <figure className="md:col-span-7">
-            <TiltCard max={8}>
-            <div data-frame className="relative aspect-[16/10] overflow-hidden bg-espuma/5 [clip-path:inset(0%)]">
-              <img
-                data-img
-                src={asset(img.src)}
-                alt={img.alt}
-                loading="lazy"
-                className="absolute inset-x-0 -top-[5%] h-[110%] w-full object-cover"
-                style={{ objectPosition: img.cover || 'center' }}
-              />
-            </div>
+        <div className="wrap flex flex-1 flex-col md:grid md:grid-cols-12 md:items-center md:gap-10 md:pb-10 md:pt-20">
+          {/* imagem conceitual 3D */}
+          <figure className="md:col-span-6 lg:col-span-7">
+            <TiltCard max={7}>
+              <div data-frame className="relative aspect-[4/3] overflow-hidden rounded-[6px] bg-espuma/5 [clip-path:inset(0%)]">
+                <img
+                  data-img
+                  src={asset(p.cover)}
+                  alt={`Representação conceitual em 3D do projeto ${p.title}`}
+                  width={1600}
+                  height={1200}
+                  loading="lazy"
+                  className="absolute inset-x-0 -top-[5%] h-[110%] w-full object-cover"
+                />
+                <ConceptTag confidential={p.confidential} />
+              </div>
             </TiltCard>
-            <figcaption data-reveal className="mt-3 flex items-start gap-2 text-sm text-espuma/60">
-              <span className="mt-[7px] inline-block h-2 w-2 shrink-0 rounded-full bg-barrento-claro" aria-hidden="true" />
-              <span>
-                <span className="font-semibold text-espuma">Visual conceitual</span>, com dados fictícios. {why}
-              </span>
-            </figcaption>
           </figure>
 
-          {/* texto */}
+          {/* o case, na ordem que o recrutador lê */}
           <motion.div
-            className="mt-10 md:col-span-5 md:mt-0"
+            className="mt-8 md:col-span-6 md:mt-0 lg:col-span-5"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           >
-            <p data-reveal className="text-barrento-claro tabular-nums">
-              {index + 1} de {items.length}
-              <span className="text-espuma/60"> / {[p.origin, p.award].filter(Boolean).join(', ')}</span>
+            <p data-reveal className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-espuma/65">
+              <span className="tabular-nums text-barrento-claro">{index + 1} de {items.length}</span>
+              <span>{p.origin}</span>
+              {p.award && <span className="rounded-full bg-barrento-claro px-3 py-1 font-semibold text-negro">{p.award.replace(' — ', ', ')}</span>}
             </p>
-            <h3 className="display mt-3 text-[clamp(2.6rem,5.4vw,5.6rem)]">
+            <h3 className="display mt-4 text-[clamp(2.4rem,4.6vw,4.8rem)]">
               <SplitText text={p.title} />
             </h3>
-            <dl className="mt-8 space-y-4">
-              {[
-                ['Problema', p.problem],
-                ['Solução', p.solution],
-                ['Resultado', p.result],
-              ].map(([k, v]) => (
-                <div key={k} data-reveal>
-                  <dt className={`font-semibold ${k === 'Resultado' ? 'text-barrento-claro' : ''}`}>{k}</dt>
-                  <dd className="mt-1 max-w-[52ch] text-[0.98rem] leading-relaxed text-espuma/80">{v}</dd>
-                </div>
-              ))}
+
+            <dl className="mt-7 space-y-5">
+              <div data-reveal>
+                <dt className="text-sm text-espuma/60">Problema</dt>
+                <dd className="mt-1 max-w-[46ch] text-[1.05rem] leading-relaxed">{p.problem}</dd>
+              </div>
+              <div data-reveal>
+                <dt className="text-sm text-espuma/60">Meu papel</dt>
+                <dd className="mt-1 max-w-[46ch] text-[1.05rem] leading-relaxed">{p.role}</dd>
+              </div>
+              <div data-reveal className="border-l-2 border-barrento-claro pl-4">
+                <dt className="text-sm text-barrento-claro">Resultado</dt>
+                <dd className="mt-1 max-w-[46ch] font-display text-[1.25rem] font-semibold leading-snug tracking-tight">{p.result}</dd>
+              </div>
             </dl>
-            <p data-reveal className="mt-5 text-sm text-espuma/55">
-              {p.tech.slice(0, 6).join(', ')}
-              {p.repo && (
-                <>
-                  {'  '}
-                  <a href={p.repo} target="_blank" rel="noreferrer" className="ulink ml-3 font-semibold text-espuma">
+
+            <div data-reveal className="mt-6">
+              <StackBadges tech={p.tech} />
+            </div>
+            {p.repo && (
+              <div data-reveal className="mt-6">
+                <Magnetic strength={8}>
+                  <a
+                    href={p.repo}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-espuma px-5 py-3 font-semibold text-negro transition-colors duration-300 hover:bg-barrento-claro"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z" /></svg>
                     Ver código no GitHub
                   </a>
-                </>
-              )}
-            </p>
+                </Magnetic>
+              </div>
+            )}
           </motion.div>
         </div>
       </div>
@@ -134,7 +169,7 @@ export default function Featured() {
           <MotionSplit text="Projetos em destaque" />
         </h2>
         <p className="max-w-[40ch] self-end text-lg leading-relaxed text-espuma/75 md:col-span-3">
-          Cinco projetos, do chão de fábrica ao celular. Para cada um: o problema real, o que eu construí e o que mudou.
+          Cinco cases, do mais forte para o menos forte. Para cada um: o problema, o meu papel, o resultado e a stack usada.
         </p>
       </div>
       {items.map((p, i) => (

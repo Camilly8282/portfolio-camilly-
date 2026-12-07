@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>html,body{margin:0;background:#1c1612;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+/*
+ * Estúdio de renderização dos visuais conceituais dos projetos.
+ * Mesmo fundo, mesma luz, mesma paleta (escuro + laranja/ouro) para todos.
+ * Nenhuma imagem imita uma tela real: as interfaces são blocos abstratos, sem dados.
+ */
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+
+const W = 1600, H = 1200
+const id = new URLSearchParams(location.search).get('id') || 'parts-collection'
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+renderer.setPixelRatio(1)
+renderer.setSize(W, H)
+renderer.toneMapping = THREE.ACESFilmicToneMapping
+renderer.toneMappingExposure = 1.05
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = THREE.PCFSoftShadowMap
+document.body.appendChild(renderer.domElement)
+
+const scene = new THREE.Scene()
+scene.background = new THREE.Color('#1c1612')
+scene.fog = new THREE.Fog('#1c1612', 9, 22)
+const pm = new THREE.PMREMGenerator(renderer)
+scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture
+scene.environmentIntensity = 0.45
+
+const camera = new THREE.PerspectiveCamera(32, W / H, 0.1, 100)
+camera.position.set(5.2, 3.6, 7.2)
+camera.lookAt(0, 0.6, 0)
+
+/* ---------- paleta ---------- */
+const C = {
+  negro: '#1c1612', obsid: '#231b15', obsid2: '#2e241c', ouro: '#d9b48c', barrento: '#b4865a',
+  laranja: '#ff8a3d', laranjaClaro: '#ffb070', espuma: '#f4f1ec', papel: '#e9e2d6',
+}
+const M = {
+  obsid: new THREE.MeshStandardMaterial({ color: C.obsid, roughness: 0.45, metalness: 0.3 }),
+  obsid2: new THREE.MeshStandardMaterial({ color: C.obsid2, roughness: 0.5, metalness: 0.25 }),
+  gold: new THREE.MeshStandardMaterial({ color: C.ouro, roughness: 0.25, metalness: 1 }),
+  steel: new THREE.MeshStandardMaterial({ color: '#9a9389', roughness: 0.38, metalness: 1 }),
+  glow: new THREE.MeshStandardMaterial({ color: C.laranja, emissive: C.laranja, emissiveIntensity: 1.5 }),
+  glowSoft: new THREE.MeshStandardMaterial({ color: C.laranjaClaro, emissive: C.laranjaClaro, emissiveIntensity: 0.6 }),
+  paper: new THREE.MeshStandardMaterial({ color: C.papel, roughness: 0.8 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: '#f4e6d4', roughness: 0.08, metalness: 0, transmission: 0.9, thickness: 0.4, ior: 1.4, transparent: true, opacity: 0.9 }),
+  leaf: new THREE.MeshStandardMaterial({ color: '#4f6b3a', roughness: 0.55, side: THREE.DoubleSide }),
+}
+
+/* ---------- estúdio comum ---------- */
+function studio() {
+  // piso com circuito bem fraco
+  const c = document.createElement('canvas'); c.width = c.height = 2048
+  const g = c.getContext('2d')
+  g.fillStyle = '#1a140f'; g.fillRect(0, 0, 2048, 2048)
+  g.strokeStyle = 'rgba(217,180,140,.14)'; g.lineWidth = 3
+  let s = 3; const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
+  for (let i = 0; i < 70; i++) {
+    let x = r() * 2048, y = r() * 2048; g.beginPath(); g.moveTo(x, y)
+    for (let k = 0; k < 4; k++) { if (k % 2) x += (r() - 0.5) * 500; else y += (r() - 0.5) * 500; g.lineTo(x, y) }
+    g.stroke(); g.fillStyle = 'rgba(217,180,140,.22)'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill()
+  }
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35, metalness: 0.4 }))
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true
+  scene.add(floor)
+
+  const key = new THREE.SpotLight('#ffe2c2', 150, 30, 0.5, 0.8, 1.6)
+  key.position.set(4, 9, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004
+  scene.add(key, key.target)
+  const rim = new THREE.PointLight(C.laranja, 22, 16, 1.6); rim.position.set(-6, 4, -5); scene.add(rim)
+  const fill = new THREE.PointLight('#f4f1ec', 8, 12, 1.5); fill.position.set(5, 1.5, 6); scene.add(fill)
+  scene.add(new THREE.AmbientLight('#ffffff', 0.12))
+}
+
+/* ---------- helpers ---------- */
+const add = (mesh, x = 0, y = 0, z = 0, parent = scene) => { mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh }
+const box = (w, h, d, mat, r = 0.04) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), mat)
+const cyl = (rt, rb, h, mat, seg = 48) => new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat)
+
+/* interface abstrata (sem texto, sem dados): blocos e barras em laranja e ouro */
+function uiTexture(kind = 'dash', w = 1024, h = 640) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h
+  const g = c.getContext('2d')
+  g.fillStyle = '#16110d'; g.fillRect(0, 0, w, h)
+  const R = (x, y, ww, hh, col, rad = 10) => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, ww, hh, rad); g.fill() }
+  R(0, 0, w * 0.18, h, '#1f1812', 0)
+  for (let i = 0; i < 6; i++) R(w * 0.03, 40 + i * 60, w * 0.12, 16, i === 1 ? '#ff8a3d' : 'rgba(244,241,236,.18)', 8)
+  if (kind === 'dash') {
+    for (let i = 0; i < 3; i++) R(w * 0.22 + i * w * 0.26, 40, w * 0.23, 110, '#241c15')
+    for (let i = 0; i < 3; i++) R(w * 0.24 + i * w * 0.26, 70, w * 0.08, 26, i === 0 ? '#ffb070' : 'rgba(244,241,236,.55)', 6)
+    R(w * 0.22, 180, w * 0.48, h - 220, '#241c15')
+    for (let i = 0; i < 12; i++) { const bh = 60 + ((i * 37) % 180); R(w * 0.25 + i * w * 0.035, h - 60 - bh, w * 0.022, bh, i === 8 ? '#ff8a3d' : '#d9b48c', 4) }
+    R(w * 0.72, 180, w * 0.25, h - 220, '#241c15')
+    for (let i = 0; i < 7; i++) R(w * 0.74, 210 + i * 52, w * 0.21, 20, i === 2 ? 'rgba(255,138,61,.8)' : 'rgba(244,241,236,.14)', 6)
+  } else if (kind === 'map') {
+    R(w * 0.22, 40, w * 0.75, h - 80, '#241c15')
+    g.strokeStyle = 'rgba(217,180,140,.35)'; g.lineWidth = 3
+    g.beginPath(); g.moveTo(w * 0.35, h * 0.25); g.bezierCurveTo(w * 0.5, h * 0.15, w * 0.75, h * 0.3, w * 0.8, h * 0.55); g.bezierCurveTo(w * 0.7, h * 0.8, w * 0.45, h * 0.85, w * 0.35, h * 0.6); g.closePath(); g.stroke()
+    ;[[0.45, 0.35], [0.62, 0.45], [0.52, 0.65], [0.72, 0.6]].forEach(([x, y], i) => { g.fillStyle = i === 1 ? '#ff8a3d' : '#d9b48c'; g.beginPath(); g.arc(w * x, h * y, 14, 0, 7); g.fill() })
+  } else if (kind === 'leaf') {
+    R(0, 0, w, h, '#16110d', 0)
+    g.strokeStyle = '#ff8a3d'; g.lineWidth = 8
+    const m = 0.2
+    ;[[m, m, 1, 1], [1 - m, m, -1, 1], [m, 0.62, 1, -1], [1 - m, 0.62, -1, -1]].forEach(([x, y, sx, sy]) => { g.beginPath(); g.moveTo(w * x, h * y + sy * 60); g.lineTo(w * x, h * y); g.lineTo(w * x + sx * 60, h * y); g.stroke() })
+    R(w * 0.12, h * 0.72, w * 0.76, 40, 'rgba(244,241,236,.85)', 12)
+    R(w * 0.12, h * 0.8, w * 0.5, 26, 'rgba(255,138,61,.9)', 10)
+  } else if (kind === 'form') {
+    R(w * 0.22, 40, w * 0.75, h - 80, '#241c15')
+    for (let r2 = 0; r2 < 3; r2++) for (let k = 0; k < 4; k++) R(w * 0.26 + k * w * 0.17, 80 + r2 * 120, w * 0.15, 90, (r2 * 4 + k) % 5 === 1 ? '#ff8a3d' : (r2 * 4 + k) % 3 ? '#3a2d22' : '#d9b48c', 10)
+    R(w * 0.26, h - 120, w * 0.3, 50, '#ff8a3d', 12)
+  } else if (kind === 'chat') {
+    R(w * 0.22, 40, w * 0.75, h - 80, '#241c15')
+    R(w * 0.3, 90, w * 0.4, 60, 'rgba(244,241,236,.2)', 20)
+    R(w * 0.48, 180, w * 0.42, 60, '#ff8a3d', 20)
+    R(w * 0.3, 270, w * 0.5, 90, 'rgba(244,241,236,.2)', 20)
+    R(w * 0.26, h - 120, w * 0.66, 56, '#1a140f', 28)
+  } else if (kind === 'sheet') {
+    R(0, 0, w, h, '#1d1712', 0)
+    for (let r2 = 0; r2 < 9; r2++) for (let k = 0; k < 6; k++) R(20 + k * (w - 40) / 6, 20 + r2 * (h - 40) / 9, (w - 40) / 6 - 8, (h - 40) / 9 - 8, r2 === 0 ? '#3a2d22' : (r2 + k) % 7 === 0 ? '#ff8a3d' : 'rgba(244,241,236,.1)', 6)
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
+  return t
+}
+function screenMat(kind) { const t = uiTexture(kind); return new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.75, roughness: 0.3 }) }
+
+/* papel de nota fiscal: linhas e código de barras abstratos */
+function paperTexture() {
+  const c = document.createElement('canvas'); c.width = 600; c.height = 800
+  const g = c.getContext('2d'); g.fillStyle = '#eee7db'; g.fillRect(0, 0, 600, 800)
+  g.fillStyle = '#2b2520'; g.fillRect(40, 40, 260, 26)
+  g.fillStyle = 'rgba(43,37,32,.35)'; for (let i = 0; i < 14; i++) g.fillRect(40, 110 + i * 34, i % 3 ? 520 : 340, 12)
+  g.fillStyle = '#ff8a3d'; g.fillRect(40, 600, 200, 30)
+  g.fillStyle = '#2b2520'; let x = 40; while (x < 560) { const bw = 2 + ((x * 7) % 9); g.fillRect(x, 680, bw, 80); x += bw + 4 }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
+}
+
+function device(kind, w, h, d, screenKind, parent = scene) {
+  const grp = new THREE.Group()
+  const body = box(w, h, d, M.obsid2, Math.min(w, h) * 0.06); body.castShadow = true; grp.add(body)
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.92, h * 0.88), screenMat(screenKind))
+  scr.position.z = d / 2 + 0.002; grp.add(scr)
+  parent.add(grp); return grp
+}
+
+function laptop(x, z, ry, kind = 'dash') {
+  const grp = new THREE.Group()
+  const base = box(3.2, 0.12, 2.1, M.obsid2, 0.05); base.castShadow = true; base.position.y = 0.06; grp.add(base)
+  const lidG = new THREE.Group(); lidG.position.set(0, 0.12, -1.02); lidG.rotation.x = -0.25
+  const lid = device('lid', 3.2, 2.05, 0.08, kind, lidG); lid.position.y = 1.02
+  grp.add(lidG)
+  const pad = box(1, 0.01, 0.6, new THREE.MeshStandardMaterial({ color: '#2a2119', roughness: 0.4 })); pad.position.set(0, 0.125, 0.6); grp.add(pad)
+  grp.position.set(x, 0, z); grp.rotation.y = ry; scene.add(grp); return grp
+}
+
+function phone(x, y, z, ry, kind, rx = 0) {
+  const g = device('phone', 1.15, 2.35, 0.1, kind); g.position.set(x, y, z); g.rotation.set(rx, ry, 0); return g
+}
+
+function arc(a, b, height, mat = M.glow, radius = 0.025) {
+  const mid = a.clone().add(b).multiplyScalar(0.5); mid.y += height
+  const curve = new THREE.QuadraticBezierCurve3(a, mid, b)
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, radius, 10, false), mat); scene.add(m); return curve
+}
+
+function esp32(x, y, z, s = 1, ry = 0) {
+  const g = new THREE.Group()
+  g.add(box(2.2, 0.08, 1.1, M.obsid, 0.02))
+  const can = box(1.0, 0.1, 0.8, M.steel, 0.02); can.position.set(0.35, 0.09, 0); g.add(can)
+  for (let i = 0; i < 12; i++) for (const zz of [-0.5, 0.5]) { const p = cyl(0.03, 0.03, 0.02, M.gold, 12); p.position.set(-0.95 + i * 0.17, 0.05, zz); g.add(p) }
+  for (let i = 0; i < 5; i++) { const t = box(0.015, 0.005, 0.5, M.glowSoft, 0.002); t.position.set(0.98 + i * 0.03, 0.045, 0); g.add(t) }
+  const led = box(0.06, 0.03, 0.04, M.glow, 0.01); led.position.set(-0.85, 0.06, 0.25); g.add(led)
+  g.traverse((o) => { o.castShadow = true })
+  g.position.set(x, y, z); g.scale.setScalar(s); g.rotation.y = ry; scene.add(g); return g
+}
+
+/* ---------- cenas ---------- */
+const scenes = {
+  'parts-collection'() {
+    // filiais como plataformas; peças em caixas; rotas acesas entre elas; tablet com mapa abstrato
+    const hubs = [[-2.6, -0.8], [-0.6, -2.4], [2.2, -1.4], [1.0, 1.2]]
+    hubs.forEach(([x, z], i) => {
+      add(cyl(0.95, 1.05, 0.22, M.obsid2), x, 0.11, z)
+      add(new THREE.Mesh(new THREE.TorusGeometry(0.97, 0.018, 8, 80), i === 3 ? M.glow : M.gold), x, 0.235, z).rotation.x = -Math.PI / 2
+      const n = 2 + (i % 3)
+      for (let k = 0; k < n; k++) add(box(0.42, 0.42, 0.42, k === 0 && i === 1 ? M.glowSoft : M.obsid, 0.05), x - 0.3 + (k % 2) * 0.55, 0.47 + Math.floor(k / 2) * 0.45, z - 0.15 + Math.floor(k / 2) * 0.1)
+    })
+    const P = hubs.map(([x, z]) => new THREE.Vector3(x, 0.3, z))
+    arc(P[0], P[1], 1.6); arc(P[1], P[2], 1.8); arc(P[2], P[3], 1.4, M.glowSoft); arc(P[3], P[0], 1.2, M.glowSoft)
+    const c = arc(P[0], P[2], 2.6, M.gold, 0.012)
+    const moving = add(box(0.3, 0.3, 0.3, M.glow, 0.04)); moving.position.copy(c.getPoint(0.42))
+    const tab = device('tab', 2.4, 1.6, 0.08, 'map'); tab.position.set(3.0, 1.7, 1.6); tab.rotation.set(-0.35, -0.55, 0.05)
+    camera.position.set(5.6, 4.6, 7.6); camera.lookAt(0.2, 0.7, -0.4)
+  },
+  'notas-fiscais'() {
+    const tex = paperTexture()
+    const pm2 = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, color: '#cfc6b8' })
+    for (let i = 0; i < 6; i++) {
+      const s = add(box(1.8, 0.02, 2.4, pm2, 0.01), -0.6 + i * 0.12, 0.5 + i * 0.3, -0.2 - i * 0.05)
+      s.rotation.set(-0.15 + i * 0.04, 0.35 - i * 0.06, 0.05 * i)
+    }
+    // feixe de leitura (OCR)
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.05), M.glow); beam.position.set(0.0, 1.6, 0.3); beam.rotation.set(-0.4, 0.3, 0); scene.add(beam)
+    const haze = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.9), new THREE.MeshBasicMaterial({ color: C.laranja, transparent: true, opacity: 0.08, side: THREE.DoubleSide })); haze.position.copy(beam.position); haze.rotation.copy(beam.rotation); haze.position.y -= 0.35; scene.add(haze)
+    // anel de reconhecimento facial (abstrato)
+    const ring = new THREE.Group()
+    for (let k = 0; k < 4; k++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.035, 12, 48, Math.PI / 3), k % 2 ? M.gold : M.glow); t.rotation.z = k * Math.PI / 2 + 0.25; ring.add(t) }
+    const dot = add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 24, 24), M.glow), 0, 0, 0, ring)
+    ring.position.set(2.5, 1.7, 0.6); ring.rotation.y = -0.6; scene.add(ring)
+    // selo de aprovado
+    const seal = add(cyl(0.45, 0.45, 0.08, M.gold), 2.2, 0.06, 2.0)
+    const chk = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.04, 10, 40), M.glow); chk.rotation.x = -Math.PI / 2; chk.position.set(2.2, 0.12, 2.0); scene.add(chk)
+    camera.position.set(5.2, 4.4, 6.8); camera.lookAt(0.5, 1.0, 0.2)
+  },
+  wave() {
+    esp32(-1.3, 0.06, 1.1, 1.5, 0.35)
+    // microfone/sensor
+    const mic = add(cyl(0.28, 0.28, 0.9, M.obsid2), -2.9, 0.45, -0.4); add(cyl(0.3, 0.3, 0.08, M.gold), -2.9, 0.92, -0.4)
+    const grill = add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.steel), -2.9, 0.95, -0.4)
+    // onda sonora com um trecho de anomalia
+    const pts = []
+    for (let i = 0; i <= 400; i++) {
+      const t = i / 400, x = -2.2 + t * 5.6
+      let a = 0.18 * Math.sin(t * 60) * (0.6 + 0.4 * Math.sin(t * 7))
+      if (t > 0.62 && t < 0.74) a *= 3.2
+      pts.push(new THREE.Vector3(x, 1.9 + a, -0.8 + t * 0.4))
+    }
+    const curve = new THREE.CatmullRomCurve3(pts)
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 800, 0.022, 8, false), M.gold))
+    const anom = new THREE.CatmullRomCurve3(pts.slice(248, 296))
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(anom, 200, 0.04, 8, false), M.glow))
+    // marcador da anomalia
+    const mk = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.02, 10, 60), M.glowSoft); mk.position.set(pts[272].x, 1.9, pts[272].z); scene.add(mk)
+    // painel
+    const tab = device('tab', 2.2, 1.4, 0.07, 'dash'); tab.position.set(2.6, 0.75, 1.5); tab.rotation.set(-0.5, -0.45, 0)
+    camera.position.set(4.6, 4.0, 8.4); camera.lookAt(0.3, 1.25, 0)
+  },
+  caica() {
+    const ph = phone(-1.0, 1.35, 0.2, 0.35, 'leaf', -0.08)
+    // folha 3D
+    const sh = new THREE.Shape()
+    sh.moveTo(0, -1.1); sh.bezierCurveTo(0.75, -0.6, 0.85, 0.5, 0, 1.2); sh.bezierCurveTo(-0.85, 0.5, -0.75, -0.6, 0, -1.1)
+    const leaf = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2, curveSegments: 40 }), M.leaf)
+    leaf.position.set(1.5, 1.55, 0.6); leaf.rotation.set(-0.3, -0.5, -0.5); leaf.castShadow = true; scene.add(leaf)
+    const vein = new THREE.Group(); leaf.add(vein)
+    const v = new THREE.Mesh(new THREE.BoxGeometry(0.02, 2.1, 0.03), M.glowSoft); v.position.set(0, 0.05, 0.03); vein.add(v)
+    for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.55, 0.02), M.gold); b.position.set(s * 0.22, -0.6 + i * 0.35, 0.03); b.rotation.z = s * 0.9; vein.add(b) }
+    // moldura de leitura ao redor da folha
+    const fr = new THREE.Group()
+    const L = 0.45, d = 1.25
+    ;[[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sy]) => {
+      const a = new THREE.Mesh(new THREE.BoxGeometry(L, 0.04, 0.04), M.glow); a.position.set(sx * (d - L / 2), sy * d * 1.15, 0); fr.add(a)
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.04, L, 0.04), M.glow); b.position.set(sx * d, sy * (d * 1.15 - L / 2), 0); fr.add(b)
+    })
+    fr.position.copy(leaf.position); fr.rotation.set(-0.25, -0.5, 0); scene.add(fr)
+    // pontos de luz (partículas de análise)
+    for (let i = 0; i < 26; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), M.glowSoft); p.position.set(0.3 + Math.random() * 1.2, 1.0 + Math.random() * 1.4, 0.2 + Math.random() * 0.8); scene.add(p) }
+    camera.position.set(3.8, 3.2, 7.8); camera.lookAt(0.3, 1.3, 0.2)
+  },
+  petzin() {
+    // canis como blocos; ocupados acesos; cadeado (controle de concorrência); tela de reservas
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) {
+      const on = (r * 4 + k) % 3 === 0
+      const b = add(box(0.85, 0.7, 0.85, M.obsid2, 0.08), -2.2 + k * 1.0, 0.35, -1.6 + r * 1.0)
+      const door = add(box(0.5, 0.42, 0.02, on ? M.glowSoft : M.gold, 0.03), -2.2 + k * 1.0, 0.35, -1.6 + r * 1.0 + 0.43)
+    }
+    const lock = new THREE.Group()
+    lock.add(box(0.8, 0.65, 0.3, M.gold, 0.08))
+    const sh = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.06, 14, 40, Math.PI), M.steel); sh.position.y = 0.32; lock.add(sh)
+    const kh = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.32, 20), M.glow); kh.rotation.x = Math.PI / 2; lock.add(kh)
+    lock.traverse((o) => (o.castShadow = true)); lock.position.set(2.4, 1.6, 0.4); lock.rotation.y = -0.5; scene.add(lock)
+    const tab = device('tab', 2.4, 1.5, 0.07, 'form'); tab.position.set(1.5, 0.85, 2.0); tab.rotation.set(-0.55, -0.35, 0)
+    camera.position.set(5.0, 4.8, 7.4); camera.lookAt(0.1, 0.6, 0)
+  },
+  'rio-seguro'() {
+    // água escura com ondas; estação IoT: poste, anemômetro, pluviômetro, ESP32, luz de alerta
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(14, 8, 120, 60), new THREE.MeshStandardMaterial({ color: '#120d0a', roughness: 0.32, metalness: 0.7 }))
+    const pos = water.geometry.attributes.position
+    for (let i = 0; i < pos.count; i++) pos.setZ(i, Math.sin(pos.getX(i) * 9) * 0.006)
+    water.geometry.computeVertexNormals(); water.rotation.x = -Math.PI / 2; water.position.set(0, 0.02, 1.6); scene.add(water)
+    add(cyl(0.07, 0.07, 3.4, M.steel), 0, 1.7, -0.5)
+    const top = new THREE.Group(); top.position.set(0, 3.45, -0.5); scene.add(top)
+    add(cyl(0.03, 0.03, 0.5, M.steel), 0, 0.25, 0, top)
+    for (let k = 0; k < 3; k++) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.03, 0.03), M.steel); arm.position.set(Math.cos(k * 2.09) * 0.37, 0.5, Math.sin(k * 2.09) * 0.37); arm.rotation.y = -k * 2.09; top.add(arm)
+      const cup = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 12, 0, Math.PI), M.gold); cup.position.set(Math.cos(k * 2.09) * 0.75, 0.5, Math.sin(k * 2.09) * 0.75); cup.rotation.y = -k * 2.09 + Math.PI / 2; top.add(cup)
+    }
+    add(cyl(0.25, 0.2, 0.7, M.obsid2), 0.9, 2.3, -0.5); add(cyl(0.27, 0.27, 0.05, M.gold), 0.9, 2.66, -0.5)
+    const arm2 = add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 0.05), M.steel), 0.45, 2.0, -0.5)
+    esp32(-0.9, 1.6, -0.3, 0.5, 0.2).rotation.z = Math.PI / 2
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 24), M.glow), 0, 3.55, -0.5)
+    const ph = phone(2.6, 1.3, 1.4, -0.5, 'dash', -0.1)
+    camera.position.set(5.2, 3.4, 9.6); camera.lookAt(0.4, 2.0, 0)
+  },
+  'producao-qualidade'() {
+    // esteira com produtos, câmera de inspeção com cone de luz e caixa de detecção
+    add(box(7, 0.3, 1.3, M.obsid2, 0.05), 0, 0.5, 0)
+    for (let i = 0; i < 14; i++) add(cyl(0.12, 0.12, 1.32, M.steel, 20), -3.3 + i * 0.5, 0.36, 0).rotation.x = Math.PI / 2
+    ;[-2.4, -0.8, 0.8, 2.4].forEach((x, i) => add(box(0.7, 0.6, 0.7, i === 2 ? M.obsid : M.obsid, 0.06), x, 0.95, 0))
+    add(cyl(0.06, 0.06, 2.4, M.steel), 0.8, 2.1, -1.0)
+    const camG = new THREE.Group(); camG.position.set(0.8, 2.9, -0.4); scene.add(camG)
+    camG.add(box(0.6, 0.4, 0.5, M.obsid2, 0.05))
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.12, 32), M.glow); lens.rotation.x = Math.PI / 2; lens.position.set(0, -0.15, 0.25); camG.add(lens); camG.rotation.x = 0.9
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.8, 1.7, 40, 1, true), new THREE.MeshBasicMaterial({ color: C.laranja, transparent: true, opacity: 0.09, side: THREE.DoubleSide })); cone.position.set(0.8, 2.0, -0.05); scene.add(cone)
+    const bb = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.95, 0.85, 0.95)), new THREE.LineBasicMaterial({ color: C.laranja })); bb.position.set(0.8, 0.98, 0); scene.add(bb)
+    const tab = device('tab', 2.0, 1.3, 0.07, 'dash'); tab.position.set(2.9, 1.0, 2.0); tab.rotation.set(-0.45, -0.5, 0)
+    camera.position.set(5.0, 4.0, 7.4); camera.lookAt(0.3, 1.0, 0)
+  },
+  'portal-interno'() {
+    const core = add(box(1.1, 1.1, 1.1, M.glass, 0.12), 0, 1.6, 0)
+    add(box(0.5, 0.5, 0.5, M.glow, 0.08), 0, 1.6, 0)
+    const spots = [[-2.6, 1.1, -1.0], [-1.0, 2.9, -1.6], [2.4, 2.3, -1.0], [2.0, 0.9, 1.4]]
+    spots.forEach(([x, y, z], i) => {
+      const p = device('p', 1.5, 1.0, 0.06, i === 2 ? 'form' : 'dash'); p.position.set(x, y, z); p.lookAt(camera.position.x * 0.6, y, camera.position.z)
+      arc(new THREE.Vector3(x, y, z), new THREE.Vector3(0, 1.6, 0), 0.4, i % 2 ? M.glowSoft : M.glow, 0.018)
+    })
+    add(cyl(1.6, 1.7, 0.12, M.obsid2), 0, 0.06, 0)
+    camera.position.set(5.2, 4.2, 7.6); camera.lookAt(0, 1.5, 0)
+  },
+  etiquetas() {
+    // TV, etiqueta com código de barras, feixe e relatório preenchido
+    const tv = new THREE.Group(); scene.add(tv)
+    tv.add(box(4.0, 2.4, 0.12, M.obsid2, 0.05)); tv.position.set(-0.6, 1.8, -0.8); tv.rotation.y = 0.25
+    const tvs = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 2.1), screenMat('dash')); tvs.position.z = 0.062; tv.add(tvs)
+    const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.2), new THREE.MeshStandardMaterial({ map: paperTexture(), roughness: 0.85, color: '#bdb4a6' })); lbl.position.set(1.35, -0.35, 0.075); tv.add(lbl)
+    add(box(0.6, 0.06, 0.5, M.steel, 0.02), -0.6, 0.03, -0.6); add(cyl(0.05, 0.05, 0.6, M.steel), -0.6, 0.35, -0.7)
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.04), M.glow); beam.position.set(0.3, 1.35, -0.55); beam.rotation.y = 0.25; scene.add(beam)
+    const rep = device('rep', 1.5, 2.0, 0.05, 'sheet'); rep.position.set(2.6, 1.15, 1.2); rep.rotation.set(-0.15, -0.55, 0)
+    arc(new THREE.Vector3(0.7, 1.4, -0.4), new THREE.Vector3(2.1, 1.3, 1.1), 0.9, M.glowSoft, 0.02)
+    camera.position.set(4.6, 3.6, 7.8); camera.lookAt(0.6, 1.2, 0)
+  },
+  'testes-tvs'() {
+    ;[-2.4, 0, 2.4].forEach((x, i) => {
+      const t = device('tv', 2.0, 1.25, 0.08, 'dash'); t.position.set(x, 1.5 + (i === 1 ? 0.2 : 0), -0.6 + Math.abs(x) * 0.15); t.rotation.y = -x * 0.12
+      add(cyl(0.04, 0.04, 0.8, M.steel), x, 0.5, -0.7 + Math.abs(x) * 0.15)
+    })
+    // etapas de teste: discos em sequência, os concluídos acesos
+    for (let k = 0; k < 6; k++) {
+      add(cyl(0.3, 0.3, 0.12, k < 3 ? M.glow : k === 3 ? M.glowSoft : M.obsid2), -2.5 + k * 1.0, 0.08, 1.6)
+      if (k < 5) add(box(0.5, 0.03, 0.04, k < 3 ? M.gold : M.obsid2, 0.01), -2.0 + k * 1.0, 0.1, 1.6)
+    }
+    camera.position.set(4.2, 3.4, 8.2); camera.lookAt(0, 1.0, 0)
+  },
+  ncr() {
+    for (let i = 0; i < 7; i++) for (let k = 0; k < 2; k++) {
+      const h = 0.4 + ((i * 3 + k * 5) % 7) * 0.32 + (i === 4 && k === 0 ? 1.0 : 0)
+      add(box(0.5, h, 0.5, i === 4 && k === 0 ? M.glow : k ? M.obsid2 : M.gold, 0.04), -2.4 + i * 0.75, h / 2, -0.8 + k * 0.8)
+    }
+    const tri = new THREE.Shape(); tri.moveTo(0, 0.8); tri.lineTo(0.7, -0.45); tri.lineTo(-0.7, -0.45); tri.closePath()
+    const hole = new THREE.Path(); hole.moveTo(0, 0.45); hole.lineTo(0.38, -0.25); hole.lineTo(-0.38, -0.25); hole.closePath(); tri.holes.push(hole)
+    const t = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 0.12, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02 }), M.glow)
+    t.position.set(2.9, 2.9, 1.2); t.rotation.y = -0.5; scene.add(t)
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 0.1), M.glow); bar.position.set(0, 0.12, 0.06); t.add(bar)
+    camera.position.set(4.8, 4.0, 7.4); camera.lookAt(0.2, 1.1, 0)
+  },
+  rpa() {
+    // braço robótico movendo blocos de uma pilha para outra
+    const base = add(cyl(0.6, 0.7, 0.3, M.obsid2), 0, 0.15, 0)
+    const j1 = new THREE.Group(); j1.position.set(0, 0.3, 0); j1.rotation.y = 0.6; scene.add(j1)
+    const s1 = new THREE.Group(); s1.rotation.z = 0.5; j1.add(s1)
+    const a1 = box(0.32, 1.8, 0.32, M.gold, 0.1); a1.position.y = 0.9; a1.castShadow = true; s1.add(a1)
+    const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 24), M.obsid2); e1.position.y = 1.8; s1.add(e1)
+    const s2 = new THREE.Group(); s2.position.y = 1.8; s2.rotation.z = -1.6; s1.add(s2)
+    const a2 = box(0.26, 1.5, 0.26, M.gold, 0.1); a2.position.y = 0.75; a2.castShadow = true; s2.add(a2)
+    const grip = box(0.5, 0.12, 0.3, M.glow, 0.04); grip.position.y = 1.55; s2.add(grip)
+    for (let i = 0; i < 3; i++) add(box(0.5, 0.5, 0.5, M.obsid, 0.06), -2.4, 0.25 + i * 0.52, 0.4)
+    for (let i = 0; i < 2; i++) add(box(0.5, 0.5, 0.5, i === 1 ? M.glowSoft : M.obsid, 0.06), 2.2, 0.25 + i * 0.52, -0.6)
+    camera.position.set(5.0, 3.8, 7.6); camera.lookAt(0, 1.2, 0)
+  },
+  'integracao-dados'() {
+    // banco (cilindros) -> tubos -> planilha com células acendendo
+    for (let i = 0; i < 3; i++) { add(cyl(0.8, 0.8, 0.42, M.obsid2), -2.4, 0.25 + i * 0.5, -0.4); add(cyl(0.81, 0.81, 0.04, M.gold), -2.4, 0.47 + i * 0.5, -0.4) }
+    const sheet = add(box(2.6, 0.05, 2.0, new THREE.MeshStandardMaterial({ map: uiTexture('sheet', 1000, 760), emissive: '#ffffff', emissiveMap: uiTexture('sheet', 1000, 760), emissiveIntensity: 0.5 }), 0.03), 1.8, 1.2, 0.6)
+    sheet.rotation.set(-0.9, -0.45, 0)
+    for (let k = 0; k < 3; k++) arc(new THREE.Vector3(-1.6, 1.3 - k * 0.3, -0.4), new THREE.Vector3(0.9, 1.3 - k * 0.15, 0.4), 0.6 - k * 0.15, k === 1 ? M.glow : M.gold, 0.03)
+    for (let i = 0; i < 8; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), M.glow); const c2 = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-1.6, 1.0, -0.4), new THREE.Vector3(-0.35, 1.45, 0), new THREE.Vector3(0.9, 1.15, 0.4)); p.position.copy(c2.getPoint(i / 8)); scene.add(p) }
+    camera.position.set(4.6, 4.0, 7.6); camera.lookAt(0, 1.1, 0)
+  },
+  dashboards() {
+    const panel = new THREE.Group(); panel.position.set(-0.2, 0, -0.3); scene.add(panel)
+    const pl = add(box(5, 0.1, 3.2, M.obsid2, 0.05), 0, 0.05, 0, panel)
+    for (let i = 0; i < 8; i++) { const h = 0.3 + ((i * 5) % 8) * 0.18; add(box(0.28, h, 0.28, i === 5 ? M.glow : M.gold, 0.04), -2.0 + i * 0.36, 0.1 + h / 2, -0.6, panel) }
+    const donut = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.16, 20, 80, Math.PI * 1.35), M.glow); donut.rotation.x = -Math.PI / 2; donut.position.set(1.4, 0.3, -0.5); panel.add(donut)
+    const rest = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.16, 20, 80, Math.PI * 0.65), M.obsid); rest.rotation.set(-Math.PI / 2, 0, Math.PI * 1.35); rest.position.copy(donut.position); panel.add(rest)
+    const pts = []; for (let i = 0; i < 40; i++) pts.push(new THREE.Vector3(-2.0 + i * 0.1, 0.35 + Math.sin(i * 0.35) * 0.15 + i * 0.012, 0.8))
+    panel.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 200, 0.03, 8), M.glowSoft))
+    ;[0, 1, 2, 3].forEach((k) => add(box(0.9, 0.12, 0.5, k === 1 ? M.glowSoft : M.obsid, 0.04), 1.2 + (k % 2) * 1.0 - 0.4, 0.16, 0.6 + Math.floor(k / 2) * 0.6, panel))
+    camera.position.set(4.2, 5.0, 6.6); camera.lookAt(0, 0.4, 0)
+  },
+  mascote() {
+    // assistente: esfera de luz original, com balões de conversa em 3D, dentro de um portal (tela)
+    const scr = device('tab', 3.6, 2.3, 0.08, 'chat'); scr.position.set(-0.8, 1.6, -1.2); scr.rotation.y = 0.2
+    const orb = add(new THREE.Mesh(new THREE.SphereGeometry(0.65, 48, 48), M.glass), 1.9, 1.6, 0.8)
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.32, 32, 32), M.glow), 1.9, 1.6, 0.8)
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.02, 10, 80), M.gold); ring.position.set(1.9, 1.6, 0.8); ring.rotation.set(1.2, 0.2, 0); scene.add(ring)
+    const bub = (x, y, z, w, mat) => { const b = add(box(w, 0.5, 0.18, mat, 0.22), x, y, z); b.rotation.y = -0.35; return b }
+    bub(0.4, 2.7, 0.6, 1.5, M.obsid2); bub(0.9, 2.05, 1.2, 1.1, M.glowSoft)
+    add(cyl(1.2, 1.3, 0.1, M.obsid2), 1.9, 0.05, 0.8)
+    camera.position.set(4.6, 3.4, 7.8); camera.lookAt(0.4, 1.5, 0)
+  },
+}
+
+studio()
+;(scenes[id] || scenes['parts-collection'])()
+
+const composer = new EffectComposer(renderer)
+composer.addPass(new RenderPass(scene, camera))
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.32, 0.45, 0.9))
+composer.addPass(new OutputPass())
+composer.render()
+// vinheta: escurece as bordas por cima do render
+const v = document.createElement('canvas'); v.width = W; v.height = H
+document.body.dataset.done = '1'
+</script>
+</body>
+</html>

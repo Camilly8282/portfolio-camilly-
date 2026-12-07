@@ -107,3 +107,18 @@ Primeira pessoa, direto, concreto. O texto diz o problema, o que foi construído
 ## Sobre os componentes do 21st.dev
 
 O 21st.dev não é acessível a partir do ambiente onde o site foi construído. Os padrões equivalentes (cartão com tilt e brilho, botão magnético, lanterna/spotlight) foram escritos à mão com Framer Motion, no mesmo espírito, e estão em `components/fx/`.
+
+## Projetos como cases (para recrutadores)
+
+Cada projeto em destaque é lido em 5 segundos, sempre nesta ordem:
+
+1. **Título grande** (com o selo de prêmio, quando existe)
+2. **Problema**, em 1 frase
+3. **Meu papel**, em 1 frase (quando o papel exato no time não está documentado, o texto descreve o que o projeto entrega, sem afirmar que foi feito sozinha)
+4. **Resultado**, em 1 frase e em destaque (barra lateral em ouro); sem número inventado: onde não há métrica real, o impacto vem em palavras
+5. **Stack em selos**, só com as tecnologias já registradas no projeto
+6. **Botão do GitHub**, só onde há repositório público (PetzIn)
+
+Ordem: do mais forte para o menos forte (Parts Collection, Notas Fiscais, WAVE, CAIÇA, PetzIn). A grade dos 15 segue a mesma ordem e o mesmo padrão em versão compacta: imagem, título, 1 frase de impacto, selos e GitHub quando houver.
+
+**Imagens:** 15 representações conceituais em 3D, geradas no estúdio de `tools/visuais/` com a mesma luz, fundo e paleta. Cada imagem leva o selo "Representação conceitual" (e "sem telas públicas" nos projetos corporativos). Fotos e telas reais (Rio Seguro) aparecem só no painel de detalhes, rotuladas como reais.
