@@ -6,13 +6,17 @@
  * Os textos entram e saem por cima do objeto, e etiquetas com linhas finas apontam para as partes da placa.
  *
  * Cenas (progresso do scroll):
- *   hero 0–.13 · processo .17–.34 · código .38–.56 · resultado .6–.76 · destaques .8–1
+ *   hero 0–.13, processo .17–.31, código .39–.53, resultado .6–.73, destaques .77–.88, mergulho no chip .88–1
+ * GSAP ScrollTrigger: só a linha do tempo presa (scrub) e o parallax em camadas.
+ * Framer Motion: entrada do nome (letra por letra) e parallax das camadas com o mouse.
  */
 import { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import SplitText from './SplitText'
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import MotionSplit from './fx/MotionSplit'
+import { useFitText } from './fx/useFitText'
 import { profile, story } from '@/data/profile'
 import { asset } from '@/lib/asset'
 
@@ -80,12 +84,51 @@ function Callouts({ anchors }) {
   )
 }
 
+/* camada do hero que segue o mouse com um fator próprio (parallax em camadas) */
+function MouseLayer({ mx, my, depth, className = '', children }) {
+  const x = useTransform(mx, (v) => v * depth)
+  const y = useTransform(my, (v) => v * depth * 0.6)
+  return <motion.div className={className} style={{ x, y }}>{children}</motion.div>
+}
+
 export default function Film() {
   const root = useRef(null)
+  const hero = useRef(null)
+  const top = useRef(null)
+  const bottom = useRef(null)
   const film = useRef({ p: 0 })
   const anchors = useRef({})
   const [reduced, setReduced] = useState(false)
   const [active, setActive] = useState(true)
+  const [play, setPlay] = useState(false)
+  useFitText(hero, { maxHeightRatio: 0.19, min: 48, slack: 4 })
+
+  // mouse: -1..1, suavizado; no toque fica em 0 (só o scroll move as camadas)
+  const rawX = useMotionValue(0), rawY = useMotionValue(0)
+  const mx = useSpring(rawX, { stiffness: 60, damping: 18 })
+  const my = useSpring(rawY, { stiffness: 60, damping: 18 })
+
+  useEffect(() => {
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    if (!fine) return
+    const move = (e) => { rawX.set((e.clientX / innerWidth - 0.5) * 2); rawY.set((e.clientY / innerHeight - 0.5) * 2) }
+    window.addEventListener('pointermove', move)
+    return () => window.removeEventListener('pointermove', move)
+  }, [rawX, rawY])
+
+  // faixa livre entre CAMILLY e ALMEIDA: a placa 3D se encaixa nela sem encostar no nome
+  useEffect(() => {
+    const measure = () => {
+      if (!top.current || !bottom.current) return
+      const a = top.current.getBoundingClientRect(), b = bottom.current.getBoundingClientRect()
+      film.current.band = { top: a.bottom, bottom: b.top }
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(hero.current)
+    window.addEventListener('resize', measure)
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure) }
+  }, [])
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger)
@@ -93,17 +136,12 @@ export default function Film() {
     setReduced(r)
     const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting))
     io.observe(root.current)
-    if (r) { film.current.p = 0.7; return () => io.disconnect() }
+    if (window.__loaderDone) setPlay(true)
+    const onDone = () => setPlay(true)
+    window.addEventListener('loader:done', onDone)
+    if (r) { film.current.p = 0; return () => { io.disconnect(); window.removeEventListener('loader:done', onDone) } }
 
     const ctx = gsap.context(() => {
-      // entrada do nome depois do loader
-      const chars = root.current.querySelectorAll('[data-hero] .split-char')
-      gsap.set(chars, { yPercent: 120, rotate: 8 })
-      const play = () => gsap.to(chars, { yPercent: 0, rotate: 0, duration: 0.8, ease: 'expo.out', stagger: 0.045 })
-      if (window.__loaderDone) play()
-      else window.addEventListener('loader:done', play, { once: true })
-
-      // linha do tempo do "vídeo": o scroll controla cada cena
       const tl = gsap.timeline({
         defaults: { ease: 'power2.out' },
         scrollTrigger: {
@@ -120,25 +158,35 @@ export default function Film() {
           .to(el, { opacity: 0, y: -60, filter: 'blur(10px)', duration: 0.04, ease: 'power2.in' }, b)
       }
       tl.set({}, {}, 1) // a linha do tempo vai de 0 a 1
-      tl.to('[data-hero]', { opacity: 0, y: -80, filter: 'blur(12px)', duration: 0.06, ease: 'power2.in' }, 0.09)
+      // hero: cada camada sobe numa velocidade diferente (parallax em camadas)
+      tl.to('[data-layer="top"]', { y: -160, ease: 'none', duration: 0.12 }, 0)
+        .to('[data-layer="bottom"]', { y: -90, ease: 'none', duration: 0.12 }, 0)
+        .to('[data-layer="line"]', { y: -260, ease: 'none', duration: 0.12 }, 0)
+        .to('[data-layer="meta"]', { y: -200, ease: 'none', duration: 0.12 }, 0)
+        .to('[data-hero]', { opacity: 0, filter: 'blur(12px)', duration: 0.05, ease: 'power2.in' }, 0.08)
       scene('[data-scene="processo"]', 0.17, 0.31)
       scene('[data-scene="codigo"]', 0.39, 0.53)
       scene('[data-scene="resultado"]', 0.6, 0.73)
-      tl.fromTo('[data-scene="destaques"]', { opacity: 0 }, { opacity: 1, duration: 0.02 }, 0.8)
+      tl.fromTo('[data-scene="destaques"]', { opacity: 0 }, { opacity: 1, duration: 0.02 }, 0.77)
       root.current.querySelectorAll('[data-hl]').forEach((el, i) => {
-        tl.fromTo(el, { opacity: 0, y: 40, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.035 }, 0.81 + i * 0.035)
+        tl.fromTo(el, { opacity: 0, y: 40, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.025 }, 0.775 + i * 0.022)
       })
+      tl.to('[data-scene="destaques"]', { opacity: 0, scale: 1.15, filter: 'blur(10px)', duration: 0.03, ease: 'power2.in' }, 0.88)
+      // mergulho: luz quente enche a tela e depois escurece (entrada do corredor)
+      tl.fromTo('[data-flash]', { opacity: 0 }, { opacity: 1, duration: 0.04, ease: 'power2.in' }, 0.93)
+        .fromTo('[data-black]', { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'none' }, 0.97)
       tl.to('[data-progress]', { scaleX: 1, ease: 'none', duration: 1 }, 0)
     }, root)
-    return () => { ctx.revert(); io.disconnect() }
+    return () => { ctx.revert(); io.disconnect(); window.removeEventListener('loader:done', onDone) }
   }, [])
 
   return (
     <section
       id="topo"
+      data-room="0"
       ref={root}
       aria-label="Apresentação"
-      className={`relative bg-negro text-espuma [text-shadow:0_2px_24px_rgba(28,22,18,.85)] ${reduced ? '' : 'h-[720vh]'}`}
+      className={`relative bg-negro text-espuma [text-shadow:0_2px_24px_rgba(28,22,18,.85)] ${reduced ? '' : 'h-[760vh]'}`}
     >
       <div className="sticky top-0 h-svh overflow-hidden">
         <div className="absolute inset-0">
@@ -146,30 +194,43 @@ export default function Film() {
         </div>
         {/* vinheta quente nas bordas, como luz de estúdio */}
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_35%,rgba(28,22,18,.55)_75%,rgba(28,22,18,.95)_100%)]" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-negro/90 via-negro/45 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-negro/90 via-negro/40 to-transparent" />
         {!reduced && <Callouts anchors={anchors} />}
 
-        {/* cena 1: nome */}
-        <div data-hero className="absolute inset-0 z-20 flex flex-col justify-between wrap pb-8 pt-24 md:pb-12">
-          <h1 aria-label={profile.name} className="display uppercase leading-[0.8] tracking-[-0.06em]">
-            <span className="block text-[clamp(4rem,19.5vw,22rem)]">
-              <SplitText text={profile.firstName.toUpperCase()} />
-            </span>
-          </h1>
+        {/* cena 1: nome, em camadas */}
+        <div ref={hero} data-hero className="wrap pointer-events-none absolute inset-0 z-20 flex flex-col justify-between pb-6 pt-20 md:pb-10 md:pt-24">
+          <MouseLayer mx={mx} my={my} depth={-10}>
+            <div data-layer="top">
+              <h1 ref={top} aria-label={profile.name} className="display w-max uppercase leading-[0.8] tracking-[-0.06em]">
+                <span data-fit-line className="block w-max">
+                  <MotionSplit text={profile.firstName.toUpperCase()} play={play} stagger={0.045} />
+                </span>
+              </h1>
+            </div>
+          </MouseLayer>
           <div>
-            <p aria-hidden="true" className="display text-right text-[clamp(4rem,19.5vw,22rem)] uppercase leading-[0.8] tracking-[-0.06em]">
-              <SplitText text={profile.lastName.toUpperCase()} />
-            </p>
-            <div className="mt-6 grid gap-4 border-t border-espuma/20 pt-5 md:grid-cols-12">
-              <p className="font-display text-[clamp(1.4rem,2.4vw,2.4rem)] font-semibold leading-[1.05] tracking-tight md:col-span-6">{profile.heroTitle}</p>
-              <p className="flex items-center gap-3 text-espuma/75 md:col-span-5 md:col-start-8 md:justify-end">
-                <img src={asset(profile.photo)} alt="Foto de Camilly Almeida" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover" />
-                <span>{profile.headline.replaceAll(' | ', ', ')}. {profile.currentRole}.</span>
-              </p>
+            <MouseLayer mx={mx} my={my} depth={-5}>
+              <div data-layer="bottom">
+                <p ref={bottom} aria-hidden="true" className="display ml-auto w-max uppercase leading-[0.8] tracking-[-0.06em]">
+                  <span data-fit-line className="block w-max">
+                    <MotionSplit text={profile.lastName.toUpperCase()} play={play} stagger={0.045} delay={0.15} />
+                  </span>
+                </p>
+              </div>
+            </MouseLayer>
+            <div className="mt-5 grid gap-3 border-t border-espuma/20 pt-4 text-base md:mt-6 md:grid-cols-12 md:gap-4 md:pt-5">
+              <MouseLayer mx={mx} my={my} depth={-16} className="md:col-span-6">
+                <p data-layer="line" className="font-display text-[clamp(1.3rem,2.3vw,2.3rem)] font-semibold leading-[1.05] tracking-tight">{profile.heroTitle}</p>
+              </MouseLayer>
+              <MouseLayer mx={mx} my={my} depth={-12} className="md:col-span-5 md:col-start-8">
+                <p data-layer="meta" className="flex items-center gap-3 text-[0.95rem] leading-snug text-espuma/75 md:justify-end">
+                  <img src={asset(profile.photo)} alt="Foto de Camilly Almeida" width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover" />
+                  <span>{profile.headline.replaceAll(' | ', ', ')}. {profile.currentRole}.</span>
+                </p>
+              </MouseLayer>
             </div>
           </div>
         </div>
-
         {/* cenas 2–4: processo, código, resultado */}
         {story.map((s, i) => (
           <div
@@ -198,6 +259,10 @@ export default function Film() {
             ))}
           </ul>
         </div>
+
+        {/* mergulho no chip */}
+        <div data-flash className="pointer-events-none absolute inset-0 z-30 bg-[radial-gradient(circle_at_50%_50%,#fff3e0_0%,#d9b48c_35%,#1c1612_85%)] opacity-0" />
+        <div data-black className="pointer-events-none absolute inset-0 z-30 bg-negro opacity-0" />
 
         {/* barra de progresso do "vídeo" */}
         {!reduced && (

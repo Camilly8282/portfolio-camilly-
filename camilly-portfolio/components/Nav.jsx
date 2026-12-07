@@ -6,10 +6,10 @@ const items = [
   { href: '#contato', label: 'Contato' },
 ]
 
-/** Navegação fixa com mix-blend: fica legível tanto sobre Areia quanto sobre Negro. */
+/** Navegação fixa sobre um degradê escuro: o texto das salas passa por baixo sem embaralhar. */
 export default function Nav() {
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 mix-blend-difference text-espuma">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-[#120e0b]/90 via-[#120e0b]/55 to-transparent text-espuma">
       <nav className="wrap flex items-center justify-between py-5" aria-label="Principal">
         <a href="#topo" className="pointer-events-auto font-display text-lg font-semibold tracking-tight">
           {profile.brand}

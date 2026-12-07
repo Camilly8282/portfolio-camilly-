@@ -33,7 +33,8 @@ const KEYS = [
   { p: 0.32, pos: [2.8, 3.4, 3.9], look: [0, 0.4, 0] },
   { p: 0.5, pos: [1.1, 1.9, 2.1], look: [0.0, 0.1, 0] },
   { p: 0.7, pos: [0, 5.4, 0.9], look: [0, 0, 0] },
-  { p: 1.0, pos: [-1.6, 2.0, 4.6], look: [0, 0, 0] },
+  { p: 0.88, pos: [-1.6, 2.0, 4.6], look: [0, 0, 0] },
+  { p: 1.0, pos: [-1.6, 2.0, 4.6], look: [0, 0, 0] }, // o mergulho no chip é calculado no quadro
 ]
 function camAt(p) {
   let i = 0
@@ -163,23 +164,68 @@ function Board({ film, anchors }) {
     led: new THREE.Vector3(-1.22, 0.12, 0.42),
   }), [])
 
+  const fit = useRef({ s: 1, off: 0 })
+  const corners = useMemo(() => {
+    const out = []
+    for (const x of [-1.75, 1.65]) for (const y of [-0.5, 0.2]) for (const z of [-0.9, 0.9]) out.push(new THREE.Vector3(x, y, z))
+    return out
+  }, [])
+  const chipTop = useMemo(() => new THREE.Vector3(), [])
+
   useFrame((state) => {
     const p = film.current.p
     const t = state.clock.elapsedTime
     // câmera
     const k = camAt(p)
-    camera.position.lerp(tmp.set(...k.pos), 0.12)
-    look.lerp(tmp.set(...k.look), 0.12)
+    let pos = k.pos, lk = k.look
+    // mergulho: nos últimos 12% a câmera desce até a tampa do chip e atravessa
+    const dive = smooth(0.88, 1, p)
+    if (dive > 0 && group.current) {
+      chipTop.set(0.35, 0.17, 0)
+      group.current.localToWorld(chipTop)
+      const above = [chipTop.x, chipTop.y + 0.02 + (1 - dive) * 1.2, chipTop.z + (1 - dive) * 0.6]
+      pos = pos.map((v, i) => v + (above[i] - v) * dive)
+      lk = lk.map((v, i) => v + ([chipTop.x, chipTop.y - 0.4, chipTop.z][i] - v) * dive)
+    }
+    camera.position.lerp(tmp.set(...pos), 0.12)
+    look.lerp(tmp.set(...lk), 0.12)
     camera.lookAt(look)
+
+    // hero: a placa cabe na faixa livre entre CAMILLY e ALMEIDA (medida no DOM), com margem
+    const band = film.current.band
+    const hw = 1 - smooth(0.05, 0.14, p)
+    if (group.current) {
+      let targetS = 1, targetOff = 0
+      if (band && hw > 0.001) {
+        let minY = Infinity, maxY = -Infinity, minX = Infinity, maxX = -Infinity
+        camera.clearViewOffset()
+        camera.updateMatrixWorld()
+        for (const c of corners) {
+          tmp.copy(c); group.current.localToWorld(tmp); tmp.project(camera)
+          const sy = (-tmp.y * 0.5 + 0.5) * size.height, sx = (tmp.x * 0.5 + 0.5) * size.width
+          minY = Math.min(minY, sy); maxY = Math.max(maxY, sy); minX = Math.min(minX, sx); maxX = Math.max(maxX, sx)
+        }
+        const projH = (maxY - minY) / fit.current.s, projW = (maxX - minX) / fit.current.s
+        const bandH = (band.bottom - band.top) * 0.84
+        const sFit = Math.min(1.3, bandH / projH, (size.width * 0.86) / projW)
+        targetS = 1 + (sFit - 1) * hw
+        const centerNow = (minY + maxY) / 2
+        targetOff = (centerNow - (band.top + band.bottom) / 2) * hw
+      }
+      fit.current.s += (targetS - fit.current.s) * 0.2
+      fit.current.off += (targetOff - fit.current.off) * 0.2
+      if (Math.abs(fit.current.off) > 0.5) camera.setViewOffset(size.width, size.height, 0, fit.current.off, size.width, size.height)
+      else camera.clearViewOffset()
+    }
     // placa: flutua, gira devagar, responde ao mouse
     if (group.current) {
       const idle = 1 - smooth(0.4, 0.5, p) * (1 - smooth(0.62, 0.72, p))
-      group.current.rotation.y = -0.45 + p * 1.1 + Math.sin(t * 0.35) * 0.18 * idle + pointer.x * 0.15
+      group.current.rotation.y = -0.45 + Math.min(p, 0.88) * 1.1 + Math.sin(t * 0.35) * 0.18 * idle + pointer.x * 0.15
       group.current.rotation.x = Math.sin(t * 0.5) * 0.04 * idle - pointer.y * 0.08
       group.current.position.y = Math.sin(t * 0.8) * 0.06 * idle
       // pulso do "resultado"
       const pulse = bell(0.62, 0.68, 0.72, 0.8, p)
-      group.current.scale.setScalar(1 + pulse * 0.04)
+      group.current.scale.setScalar(fit.current.s * (1 + pulse * 0.04))
     }
     if (led.current) led.current.emissiveIntensity = 2 + Math.sin(t * 3) * 1.2 + bell(0.6, 0.66, 0.74, 0.8, p) * 8
     // etiquetas: projeta pontos da placa para a tela

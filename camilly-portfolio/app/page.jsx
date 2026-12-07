@@ -9,6 +9,7 @@ import Traits from '@/components/Traits'
 import Stack from '@/components/Stack'
 import Contact from '@/components/Contact'
 import SceneFX from '@/components/SceneFX'
+import Tunnel from '@/components/Tunnel'
 
 export default function Home() {
   return (
@@ -17,7 +18,8 @@ export default function Home() {
       <SmoothScroll />
       <Nav />
       <SceneFX />
-      <main>
+      <Tunnel />
+      <main className="relative z-10">
         <Film />
         <Featured />
         <ProjectIndex />

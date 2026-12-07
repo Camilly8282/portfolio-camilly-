@@ -1,109 +1,109 @@
-# DESIGN.md — camilly.dev
+# DESIGN.md: camilly.dev, versão imersiva
 
-Redesign do portfólio de Camilly Almeida, versão cinematográfica: o site deve parecer um vídeo. Referências de **padrão** (não de layout): trionn.com, pasqua.it, palmo.co.in.
+Portfólio de Camilly Almeida, Software Developer | Full Stack | Automation & AI, de Manaus.
+O site é **um lugar que você atravessa**: o scroll é ao mesmo tempo a linha do tempo de um vídeo e os passos de quem anda por dentro de um espaço.
 
-## O que as referências têm em comum (e o que pegamos)
+Referências de **padrão** (não de layout, texto ou marca): trionn.com (tipografia gigante e ritmo), pasqua.it (camadas e parallax), palmo.co.in (cenas presas), e o portfólio da Marina (@nerdigest): só a ideia de imersão e profundidade, sem o tema de metrô.
 
-| Padrão | Trionn | Pasqua | Palmo | Como entra aqui |
-|---|---|---|---|---|
-| Loader | contador + marca | transição de entrada curta | revelação da marca | contador 0–100 com `camilly.dev`, ~1,8 s, uma vez por sessão |
-| Hero | tipografia gigante ocupando a largura | imagem grande + pouco texto | frase forte, muito respiro | frase gigante + campo 3D de partículas |
-| Ritmo de scroll | seções pinadas, scroll suave | parallax lento em imagens | revelações em sequência | Lenis + ScrollTrigger, uma seção pinada (história) |
-| Projetos | imagens enormes, lista índice | composição editorial assimétrica | casos com contexto | 5 destaques grandes e assimétricos + índice com filtro |
-| Micro-interações | cursor/hover magnético | hover sutil em imagens | sublinhados animados | só onde há ação: hover em linhas, abrir/fechar projeto |
+## Conceito: entrar na placa
 
-## Conceito: o Encontro das Águas
+A imersão é própria: **você entra dentro do sistema que ela constrói.**
 
-Camilly é de Manaus. Em frente à cidade, o Rio Negro (escuro, cor de chá) e o Solimões (barrento, cor de areia) correm lado a lado sem se misturar por quilômetros — e depois viram um só rio.
-É a metáfora do trabalho dela: **processo** e **código** são duas águas diferentes; o resultado aparece quando elas se encontram.
+1. Do lado de fora, uma placa ESP32 flutua entre CAMILLY e ALMEIDA (o hero).
+2. Com o scroll, a placa desmonta, as trilhas acendem e ela remonta (Processo → Código → Resultado).
+3. A câmera **mergulha no chip**: a tela inteira vira luz quente e você está do lado de dentro.
+4. Lá dentro há um **corredor de trilhas douradas** que segue em profundidade. Cada seção do site é uma **sala**, marcada por um **portal** (moldura de luz). Passar de uma seção para outra é atravessar um portal.
 
-- O campo de partículas 3D tem **duas cores** (negro e barrento) que começam separadas e se encontram.
-- A seção de história (processo → código → resultado) é literalmente esse encontro, controlado pelo scroll.
+Nenhum metrô, estação ou placa de sinalização: o vocabulário é o da eletrônica (trilhas, pads, chip, sinal).
 
-## Paleta
+## Paleta (só escura, com uma cor quente de destaque)
 
 | Nome | Hex | Uso |
 |---|---|---|
-| Negro | `#1C1612` | texto, seções escuras (é o Rio Negro, um marrom-chá, não um preto neutro) |
-| Barrento | `#B4865A` | a "segunda água": partículas, detalhes, estado ativo do filtro |
-| Areia | `#E6E1D8` | fundo claro principal (cinza-areado, mais frio que creme) |
-| Margem | `#CFC7BA` | linhas, bordas, fundos secundários |
-| Espuma | `#F4F1EC` | texto sobre fundo Negro |
-| Barrento claro | `#D9B48C` | Barrento sobre fundo escuro (contraste AA) |
+| Negro | `#1C1612` | fundo de tudo (marrom-chá do Rio Negro, não preto neutro) |
+| Negro profundo | `#120E0B` | neblina do corredor, fundo dos painéis |
+| Barrento | `#B4865A` | luz secundária, portais distantes, linhas |
+| Ouro | `#D9B48C` | trilhas acesas, destaques, estado ativo (AA sobre Negro) |
+| Espuma | `#F4F1EC` | texto principal |
+| Areia | `#E6E1D8` | texto secundário (a 70–85%) |
 
-Sem gradiente roxo/azul, sem neon. Nenhuma cor extra além dessas seis.
+Sem roxo, sem azul, sem gradiente decorativo. O único "gradiente" é luz: vinheta, neblina e o brilho do bloom.
 
 ## Tipografia
 
-- **Bricolage Grotesque** (variável, self-hosted): display. Usada grande, peso 700–800, tracking negativo (-0.04em), entrelinha 0.88. É o elemento memorável do site.
-- **Instrument Sans** (variável): corpo, legendas, botões. 16–18 px, entrelinha 1.55, linhas ≤ 68 caracteres.
-- Sem fonte mono, sem rótulos em caixa alta, sem palavra isolada colorida em título.
+- **Bricolage Grotesque** (variável, peso 700–800): display. Nomes, títulos de seção e números grandes. Tracking −0,045 a −0,06 em, entrelinha 0,8–0,9.
+- **Instrument Sans** (variável): corpo, legendas, botões. 16–20 px, entrelinha 1,55, linhas ≤ 68 caracteres.
+- Escala: 14 · 16 · 18 · 20 · 24 · 40 · 64 · 104 · até a largura total da tela (o nome é **medido e ajustado** para ocupar a largura sem cortar, inclusive no loader do celular).
+- Sem caixa alta em rótulos pequenos, sem palavra isolada colorida, sem fonte mono.
 
-Escala (clamp, fluida): 13 · 16 · 18 · 24 · 36 · 56 · 96 · até 15vw no hero.
+## Grid e espaçamento
 
-## Grid
-
-- 12 colunas, gutter 24 px (16 px no celular), margem lateral `clamp(20px, 4vw, 64px)`.
-- Alinhamento à esquerda em tudo. Texto de leitura nunca passa de 7 colunas.
-- Destaques alternam composição (imagem 8 col + texto 4 col / texto 5 col + imagem 7 col / imagem sangrando) para não virarem "cards iguais".
-- Respiro: seções com `clamp(96px, 16vh, 200px)` de padding vertical.
+- 12 colunas; gutter 24 px (16 px no celular); margem lateral `clamp(20px, 4vw, 64px)`.
+- Escala de espaço de 8 px: 8 · 16 · 24 · 40 · 64 · 104 · 168. Seções com `clamp(104px, 16vh, 200px)` de respiro vertical.
+- Tudo alinhado à esquerda; algumas linhas espelhadas à direita para dar ritmo (ALMEIDA, "Código").
+- Blocos de leitura com no máximo 7 colunas.
 
 ## Tom de voz
 
-Primeira pessoa, direto, concreto. Frases curtas. Nada de "apaixonada por tecnologia". O texto diz o que o sistema fazia, para quem, e o que mudou — com os fatos reais (prêmios, stack, escopo). Nenhum número inventado.
+Primeira pessoa, direto, concreto. O texto diz o problema, o que foi construído e o que mudou, sempre com fatos reais. Nenhum número inventado e nenhuma captura de tela inventada: as imagens dos projetos são **visuais conceituais** e aparecem rotuladas assim.
 
-## Estrutura: o site como um vídeo (cada scroll é uma cena)
+## Estrutura (cenas)
 
-O site é montado como uma sequência de cenas. Cada cena tem uma entrada, um momento parado e uma saída, sempre controlados pelo scroll (scrub), como se a pessoa estivesse avançando um vídeo.
-
-| # | Cena | Fundo | O que acontece |
+| # | Cena | Lugar | O que acontece |
 |---|---|---|---|
-| 0 | **Loader** | Negro | `camilly.dev` + contador 0→100; a cortina sobe. |
-| 1 | **Hero: CAMILLY / ALMEIDA** (agora parte da abertura em filme) | Areia + 3D em tela cheia | Nome gigante (a 2ª linha alinhada à direita) sobre as duas águas. Ao rolar, as linhas se afastam para os lados e as águas se encontram. Abaixo: "Eu entendo o processo antes do código." e os destaques reais. |
-| 2 | **Processo → Código → Resultado** | Negro + 3D | Cena presa por 300vh. Partículas: caos → grade → um só rio. O texto troca a cada etapa. |
-| 3 | **Projetos em destaque** | Negro | 5 cenas presas (240vh cada). A imagem conceitual abre de um recorte pequeno até o quadro inteiro, o título sobe letra por letra, Problema / Solução / Resultado entram em sequência. A cena escurece quando a próxima chega. |
-| 4 | **Todos os 15** | Areia | Grade filtrável com ritmo editorial (7+5, 4+4+4, 5+7, 6+6 colunas e proporções diferentes). Clique abre o resumo num painel. |
-| 5 | **Experiência** | Areia | Grupo Alemã, LG e TOTVS com datas. |
-| 6 | **O que vem junto** | Barrento | Cena presa com 4 painéis em scroll horizontal: diagnóstico, ponta a ponta, indústria e dados, inglês. |
-| 7 | **Stack** | Areia | 4 grupos, só o principal. |
-| 8 | **Contato** | Negro | E-mail gigante, GitHub, LinkedIn e botão de WhatsApp. |
+| 0 | **Loader** | antes da porta | CAMILLY / ALMEIDA ajustado à largura + contador 0→100. A tela "abre" como uma porta em perspectiva. |
+| 1 | **Hero** | fora da placa | CAMILLY em cima, ALMEIDA embaixo; a placa ESP32 em WebGL fica **na faixa livre entre os dois nomes**, com margem garantida (medida no DOM). Parallax em 5 camadas. |
+| 2 | **Processo → Código → Resultado** | a placa | Cena presa (seção fixa). Desmonta, acende as trilhas, remonta. Etiquetas com linha apontam para as partes. Destaques reais entram sobre a placa. |
+| 3 | **Mergulho** | a entrada | A câmera atravessa o chip; flash de luz quente; o corredor aparece. |
+| 4 | **Projetos em destaque** | sala 1 | 5 cenas presas. Imagem conceitual com **tilt 3D e brilho** que segue o mouse (no celular, o tilt segue o scroll). |
+| 5 | **Todos os 15** | sala 2 | Grade filtrável com ritmo editorial; o filtro reorganiza os blocos com animação de layout. |
+| 6 | **Experiência** | sala 3 | Grupo Alemã, LG, TOTVS em linha do tempo; camadas em velocidades diferentes. |
+| 7 | **O que vem junto** | sala 4 | Cena presa com trilho horizontal. **Revelação com o mouse**: uma lanterna revela o desenho de circuito por trás. O texto é sempre legível, parado ou não. |
+| 8 | **Stack** | sala 5 | 4 grupos. |
+| 9 | **Contato** | a saída | E-mail gigante, GitHub, LinkedIn e o botão de WhatsApp com o número real que ela informou. |
 
-No celular, as cenas presas viram blocos empilhados (sem prender a tela), mantendo as entradas de texto.
+## Profundidade e navegação ("atravessar cenas")
 
-## Animações (todas entre 0,3 s e 0,8 s, `power3.out` / `expo.out`; as de scroll usam scrub)
+- **Corredor 3D fixo** (React Three Fiber) atrás das salas 1–5 e da saída: trilhas douradas no chão, nas paredes e no teto correndo para o fundo, pads e partículas de poeira de luz, neblina escura para dar distância.
+- A posição da câmera no corredor é ligada ao scroll da página (GSAP ScrollTrigger com scrub). Cada seção tem um **portal** numa profundidade; quando o topo da seção chega ao topo da tela, a câmera está cruzando o portal dela.
+- O conteúdo HTML de cada sala **vem do fundo** (escala 0,86, desfoque) e, ao sair, **passa pela câmera** (escala 1,08, some): parece que você anda e o conteúdo fica para trás.
+- Um indicador fixo à direita mostra a sala atual (Placa, Destaques, Projetos, Experiência, O que vem junto, Stack, Contato) e permite pular para qualquer uma.
 
-| Elemento | Gatilho | Comportamento | Duração |
+## Animações e responsabilidades
+
+| Ferramenta | Usada para |
+|---|---|
+| **GSAP + ScrollTrigger** | só o que é ligado ao scroll: parallax com scrub, seções fixas (placa, destaques, O que vem junto) e a câmera do corredor |
+| **Lenis** | scroll suave, sincronizado com o ticker do GSAP |
+| **Framer Motion** | entradas (letra por letra, blocos ao aparecer), micro-interações (botões magnéticos, filtro com animação de layout, painel do projeto, tilt com brilho, lanterna) |
+| **Three.js / R3F** | placa ESP32 e corredor |
+
+| Elemento | Gatilho | Comportamento | Tempo |
 |---|---|---|---|
-| Loader | carregamento | contador 0→100; cortina sobe | 1,5 s + saída 0,8 s |
-| CAMILLY / ALMEIDA | fim do loader | letras sobem de dentro de uma máscara (stagger 0,035 s) | 0,8 s |
-| CAMILLY / ALMEIDA | scroll | linhas se afastam ±18% para os lados; a cena esmaece | scrub 0,6 |
-| Partículas | scroll / mouse | morph entre formas; rotação com o mouse | amortecido |
-| Cena de projeto | scroll (presa) | clip-path `inset(26% 32%)` → `inset(0)`; imagem 1,35 → 1; letras do título; blocos de texto em sequência | scrub 0,7 |
-| Grade dos 15 | filtro | blocos entram com fade + subida (stagger 0,04 s) | 0,5 s |
-| Bloco da grade | hover | imagem 1 → 1,04; sublinhado cresce; + gira | 0,7 s / 0,3 s |
-| Painel do projeto | clique | sobe com fade; Esc ou clique fora fecha | 0,45 s |
-| O que vem junto | scroll (presa) | trilho horizontal + barra de progresso | scrub 0,6 |
-| E-mail do contato | hover | sublinhado Barrento cresce da esquerda | 0,4 s |
+| Loader | carregamento | contador 0→100; nome ajustado à largura; a tela gira para trás em perspectiva e some | 1,5 s + 0,8 s |
+| Nome do hero | fim do loader | letras sobem com leve rotação (stagger 0,045 s) | 0,8 s |
+| Hero (camadas) | scroll | CAMILLY sobe ×1,0, ALMEIDA ×0,6, frase ×1,6, foto ×1,3, placa com escala própria | scrub |
+| Hero (camadas) | mouse | cada camada desloca com fator diferente (3–18 px); no celular, sem mouse, só o scroll move as camadas | spring |
+| Placa | scroll (seção fixa) | desmonta, aproxima, acende, remonta, mergulha no chip | scrub |
+| Portais / corredor | scroll | câmera avança em Z; portal da seção atual acende | scrub |
+| Entrada de sala | scroll | conteúdo de escala 0,86 → 1 com desfoque 8 → 0; saída para 1,08 | scrub |
+| Títulos | ao aparecer | letra por letra (Framer Motion, 0,6 s, stagger 0,025 s) | 0,6 s |
+| Tilt das imagens | mouse | até 10° em X/Y, brilho radial segue o cursor, sombra se desloca | spring |
+| Tilt (celular) | scroll | inclinação de −6° a 6° conforme a imagem cruza a tela; brilho fixo | scrub |
+| Filtro da grade | clique | blocos se reorganizam com layout animation | 0,5 s |
+| Painel do projeto | clique | sobe com fade e escala 0,96 → 1 | 0,4 s |
+| Lanterna | mouse | círculo de 220 px revela o circuito; sem mouse, ela percorre o trilho sozinha | spring |
+| Botões | hover | magnéticos (até 10 px) | spring |
 
-## Abertura em filme: a placa ESP32 (substitui o hero e a história separados)
+## Regras de qualidade
 
-Inspirada nos sites "scroll que roda como vídeo" (referência: reel do polanaeem.tech, em que um croissant gira, explode em migalhas e ganha etiquetas). Aqui o objeto é uma **placa ESP32 em 3D**, ligada ao trabalho dela com IoT (WAVE, Rio Seguro). Ela é modelada só com geometria em Three.js, com reflexos de estúdio (RoomEnvironment) e brilho (bloom).
+- `prefers-reduced-motion`: sem loader, sem câmera em movimento, sem parallax, sem tilt; tudo empilhado e legível.
+- Celular: nada depende de hover. Tilt segue o scroll, a lanterna anda sozinha, o corredor roda sem bloom e com menos partículas.
+- O nome nunca corta: é medido e ajustado à largura disponível (hero e loader).
+- A placa nunca encosta no título: é posicionada e escalada para caber na faixa livre entre CAMILLY e ALMEIDA, com 8% de margem.
+- Texto da revelação: legível sem interação (contraste AA no estado parado).
+- Sem cards idênticos, sem emoji como ícone, sem gradiente roxo/azul.
 
-- A seção tem 720vh e a tela fica presa: o scroll é a linha do tempo do vídeo, com uma barra de progresso no rodapé.
-- **Hero (0–13%):** CAMILLY em cima, ALMEIDA embaixo, a placa flutuando entre os dois.
-- **Processo (17–31%):** a placa desmonta em camadas (módulo, USB, botões e componentes sobem; pinos descem) e faíscas douradas se espalham. Etiquetas com linha fina apontam para o ESP32 e para os pinos.
-- **Código (39–53%):** a placa remonta, a câmera aproxima e as trilhas douradas acendem em sequência. Etiqueta no USB.
-- **Resultado (60–73%):** vista de cima, pulso de luz e LED aceso. Etiqueta na antena.
-- **Destaques (80–100%):** Medalha Diamante, 2º lugar 2025, 2º lugar 2024 e 15 projetos entram um a um sobre a placa.
-- Os textos entram e saem com subida, fade e desfoque (0,04 da linha do tempo). Um degradê escuro embaixo e uma sombra suave garantem a leitura.
-- No celular, a câmera fica mais longe e só aparecem as etiquetas que não cobrem o texto.
+## Sobre os componentes do 21st.dev
 
-## Transições de cena e acabamento (refinamento "30% mais cinematográfico")
-
-- **Corte de cena entre seções:** cada seção principal entra como um novo plano. O quadro abre de um recorte arredondado (`inset(9% 5% 0 5% round 32px)`) até a tela inteira, e o conteúdo cresce de 0,94 para 1. O fundo do "projetor" é Negro, por isso as bordas escuras aparecem durante o corte.
-- **Hero:** o nome é medido e ajustado para ocupar a largura inteira da tela, limitado pela altura. As letras entram com subida e leve rotação (stagger 0,045 s). No scroll, o fundo 3D desce mais devagar e o bloco de texto sobe mais rápido (parallax em três camadas).
-- **Títulos de seção:** entram letra por letra quando aparecem (subida + rotação de 6°, stagger 0,025 s, 0,8 s).
-- **Parallax sutil:** imagens da grade (±6%), imagens das cenas de projeto (±4% dentro do quadro) e linhas da experiência em ritmos diferentes.
-- **Granulação de filme:** textura de ruído bem leve (7%) por cima de tudo, parada com movimento reduzido.
-
-`prefers-reduced-motion`: sem loader, sem parallax, sem pin; partículas paradas; tudo visível.
+O 21st.dev não é acessível a partir do ambiente onde o site foi construído. Os padrões equivalentes (cartão com tilt e brilho, botão magnético, lanterna/spotlight) foram escritos à mão com Framer Motion, no mesmo espírito, e estão em `components/fx/`.

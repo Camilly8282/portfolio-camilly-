@@ -1,30 +1,37 @@
 import { profile } from '@/data/profile'
+import Magnetic from './fx/Magnetic'
+import MotionSplit from './fx/MotionSplit'
+
+/** A saída: e-mail gigante, GitHub, LinkedIn e o WhatsApp com o número real informado por ela. */
 
 export default function Contact() {
   const { email, github, githubLabel, linkedin, whatsapp, whatsappMessage } = profile.links
   const wa = whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(whatsappMessage)}` : ''
   return (
-    <section id="contato" data-wipe aria-labelledby="contact-title" className="section bg-negro text-espuma">
-      <div className="wrap">
+    <section id="contato" data-room="6" aria-labelledby="contact-title" className="section relative text-espuma">
+      <div data-depth="in" className="wrap">
         <h2 id="contact-title" className="max-w-[24ch] text-xl text-espuma/75 md:text-2xl">
           Tem um processo que ainda depende de alguém copiando dados? Vamos conversar.
         </h2>
         <a
           href={`mailto:${email}`}
+          aria-label={`Enviar e-mail para ${email}`}
           className="group mt-10 inline-block max-w-full break-words font-display text-[clamp(2.1rem,5.4vw,7rem)] font-bold leading-[0.95] tracking-[-0.04em]"
         >
           <span className="bg-[linear-gradient(var(--color-barrento-claro),var(--color-barrento-claro))] bg-[length:0%_4px] bg-[position:0_100%] bg-no-repeat pb-1 transition-[background-size] duration-400 ease-[var(--ease-out-expo)] group-hover:bg-[length:100%_4px] group-focus-visible:bg-[length:100%_4px]">
-            {email.split('@')[0]}
-            <wbr />@{email.split('@')[1]}
+            <MotionSplit text={email.split('@')[0]} stagger={0.02} />
+            <wbr />
+            <MotionSplit text={`@${email.split('@')[1]}`} stagger={0.02} delay={0.2} />
           </span>
         </a>
 
         <div className="mt-16 flex flex-col gap-8 border-t border-espuma/15 pt-10 md:flex-row md:items-center md:justify-between">
           <ul className="flex flex-col gap-3 text-lg md:flex-row md:gap-10">
-            <li><a href={github} target="_blank" rel="noreferrer" className="ulink">GitHub: {githubLabel}</a></li>
-            <li><a href={linkedin} target="_blank" rel="noreferrer" className="ulink">LinkedIn: Camilly Almeida</a></li>
+            <li><Magnetic><a href={github} target="_blank" rel="noreferrer" className="ulink">GitHub: {githubLabel}</a></Magnetic></li>
+            <li><Magnetic><a href={linkedin} target="_blank" rel="noreferrer" className="ulink">LinkedIn: Camilly Almeida</a></Magnetic></li>
           </ul>
           {wa && (
+            <Magnetic strength={12} className="self-start">
             <a
               href={wa}
               target="_blank"
@@ -36,12 +43,13 @@ export default function Contact() {
               </svg>
               Falar no WhatsApp
             </a>
+            </Magnetic>
           )}
         </div>
 
         <footer className="mt-24 flex flex-col justify-between gap-2 text-sm text-espuma/50 md:flex-row">
           <p>{profile.brand}, {profile.location}</p>
-          <p>Feito com Next.js, GSAP, Lenis e Three.js.</p>
+          <p>Feito com Next.js, GSAP, Lenis, Framer Motion e Three.js.</p>
         </footer>
       </div>
     </section>

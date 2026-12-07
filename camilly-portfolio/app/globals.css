@@ -23,7 +23,7 @@
 }
 
 html {
-  color: var(--color-negro);
+  color: var(--color-espuma);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -102,3 +102,6 @@ body { background: transparent; }
   100% { transform: translate(0, 0); }
 }
 @media (prefers-reduced-motion: reduce) { .film-grain { animation: none; } }
+
+/* nada vaza para os lados no celular (sem criar contêiner de scroll, então o sticky continua funcionando) */
+html, body { overflow-x: clip; }

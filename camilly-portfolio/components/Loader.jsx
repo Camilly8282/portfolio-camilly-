@@ -1,14 +1,21 @@
 'use client'
 
-/** Loader: contador 0–100 com a marca. Aparece uma vez por sessão; some de imediato com movimento reduzido. */
-import { useEffect, useRef } from 'react'
-import { gsap } from 'gsap'
+/**
+ * Loader (cena 0, "antes da porta"): CAMILLY / ALMEIDA ajustado à largura da tela (nunca corta,
+ * nem no celular) e o contador 0→100. No fim, a tela gira para trás em perspectiva, como uma porta.
+ * Aparece uma vez por sessão; com movimento reduzido, não aparece.
+ */
+import { useEffect, useRef, useState } from 'react'
+import { animate, motion } from 'framer-motion'
 import { profile } from '@/data/profile'
+import { useFitText } from './fx/useFitText'
 
 export default function Loader() {
-  const root = useRef(null)
-  const num = useRef(null)
-  const bar = useRef(null)
+  const name = useRef(null)
+  const [n, setN] = useState(0)
+  const [leaving, setLeaving] = useState(false)
+  const [gone, setGone] = useState(false)
+  useFitText(name, { maxHeightRatio: 0.2, min: 32 })
 
   useEffect(() => {
     const html = document.documentElement
@@ -18,43 +25,49 @@ export default function Loader() {
       window.__loaderDone = true
       window.dispatchEvent(new Event('loader:done'))
     }
-    if (html.classList.contains('skip-loader')) { finish(); return }
-
-    const counter = { v: 0 }
-    const tl = gsap.timeline()
-    tl.to(counter, {
-      v: 100,
+    if (html.classList.contains('skip-loader')) { setGone(true); finish(); return }
+    const c = animate(0, 100, {
       duration: 1.5,
-      ease: 'power2.inOut',
-      onUpdate: () => {
-        const v = Math.round(counter.v)
-        if (num.current) num.current.textContent = String(v)
-        if (bar.current) bar.current.style.transform = `scaleX(${counter.v / 100})`
-      },
+      ease: [0.65, 0, 0.35, 1],
+      onUpdate: (v) => setN(Math.round(v)),
+      onComplete: () => { setLeaving(true); finish() },
     })
-      .to(root.current.querySelectorAll('[data-fade]'), { opacity: 0, y: -20, duration: 0.35, ease: 'power2.in' })
-      .add(finish, '-=0.05')
-      .to(root.current, { yPercent: -100, duration: 0.8, ease: 'expo.inOut' }, '<')
-      .set(root.current, { display: 'none' })
-    return () => tl.kill()
+    return () => c.stop()
   }, [])
 
+  if (gone) return null
   return (
-    <div
-      id="loader"
-      ref={root}
-      className="fixed inset-0 z-[100] flex flex-col justify-between bg-negro text-espuma wrap py-8"
-      role="status"
-      aria-label="Carregando o portfólio"
-    >
-      <p data-fade className="font-display text-xl font-semibold tracking-tight">{profile.brand}</p>
-      <div data-fade className="flex items-end justify-between gap-6">
-        <p className="max-w-[18ch] text-sm text-espuma/60">{profile.headline.replaceAll(' | ', ', ')}</p>
-        <p className="display tabular-nums text-[28vw] leading-[0.8] md:text-[18vw]">
-          <span ref={num}>0</span>
-        </p>
-      </div>
-      <span ref={bar} data-fade className="absolute bottom-0 left-0 h-[3px] w-full origin-left scale-x-0 bg-barrento" />
+    <div id="loader" className="fixed inset-0 z-[100] [perspective:1400px]" role="status" aria-label={`Carregando o portfólio: ${n}%`}>
+      <motion.div
+        className="flex h-full flex-col justify-between bg-negro py-6 text-espuma md:py-8"
+        style={{ transformOrigin: '50% 0%' }}
+        animate={leaving ? { rotateX: 75, opacity: 0, scale: 0.92 } : { rotateX: 0, opacity: 1, scale: 1 }}
+        transition={{ duration: 0.8, ease: [0.7, 0, 0.3, 1] }}
+        onAnimationComplete={() => leaving && setGone(true)}
+      >
+        <div className="wrap flex items-center justify-between text-sm text-espuma/60">
+          <span className="font-display text-base font-semibold text-espuma">{profile.brand}</span>
+          <span>{profile.location}</span>
+        </div>
+
+        <div ref={name} className="wrap display uppercase leading-[0.82] tracking-[-0.055em]">
+          <span data-fit-line className="block w-max">{profile.firstName}</span>
+          <span data-fit-line className="ml-auto block w-max">{profile.lastName}</span>
+        </div>
+
+        <div className="wrap">
+          <div className="flex items-end justify-between gap-4">
+            <p className="max-w-[22ch] text-sm text-espuma/60">{profile.headline.replaceAll(' | ', ', ')}</p>
+            <p className="display tabular-nums text-[clamp(3.5rem,14vw,10rem)] leading-[0.8] text-barrento-claro">
+              {n}
+              <span className="text-[0.4em] text-espuma/50">%</span>
+            </p>
+          </div>
+          <span className="mt-4 block h-[2px] w-full bg-espuma/10">
+            <span className="block h-full origin-left bg-barrento-claro" style={{ transform: `scaleX(${n / 100})` }} />
+          </span>
+        </div>
+      </motion.div>
     </div>
   )
 }

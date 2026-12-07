@@ -2,7 +2,7 @@
 
 **Software Developer | Full Stack | Automation & AI** · Manaus, AM
 
-Next.js (export estático) + React + Tailwind CSS + GSAP/ScrollTrigger + Lenis + Three.js/React Three Fiber.
+Next.js (export estático) + React + Tailwind CSS + GSAP/ScrollTrigger + Lenis + Three.js/React Three Fiber + Framer Motion.
 Decisões de design (paleta, tipografia, grid, animações): ver [`DESIGN.md`](./DESIGN.md).
 
 ## Rodar localmente
